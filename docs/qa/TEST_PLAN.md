@@ -34,9 +34,7 @@ Mobile and tablet layouts will be checked at 375 px and 768 px using browser Dev
 
 ## 5. Test environment
 
-The application can be started locally using npm run dev at http://localhost:5173. If Doszhan deploys the project, testing can also be done online.
-
-For local testing, I need the .env.local file with Supabase keys from Doszhan.
+deployed it here https://bookspace-juz-41.vercel.app/login
 
 Test accounts:
 
