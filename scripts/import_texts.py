@@ -376,7 +376,8 @@ def merge_verse(paras: list[Para]) -> list[Para]:
         run = []
 
     for p in paras:
-        short = not p.heading and not p.keep_lines and len(p.text) < 60 and not p.text.endswith(('.', '?', '!'))
+        # a single short line in its own block is a verse line that lost its neighbours
+        short = not p.heading and '\n' not in p.text and len(p.text) < 60 and (p.keep_lines or not p.text.endswith(('.', '?', '!')))
         if short:
             run.append(p.text)
         else:
