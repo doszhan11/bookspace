@@ -88,7 +88,7 @@ Test accounts: alice (owner), bob (friend), dave (other). Use the shared test pa
 | TC-07-02 | Negative | Publish an empty post | Post is not published | Pass | |
 | TC-07-03 | Access | Set post visibility to friends and check as bob and dave | Bob can see the post, Dave cannot | Pass | |
 | TC-07-04 | Access | Set post visibility to private and check as bob | Bob cannot see the post | Pass | |
-| TC-07-05 | Boundary | Create a post with 5000+ characters | Text is limited or displayed correctly | Fail | #__ |
+| TC-07-05 | Boundary | Create a post with 5000+ characters | Text is limited or displayed correctly | Fail | https://github.com/doszhan11/bookspace/issues/16 |
 | TC-07-06 | Security | Enter `<img src=x onerror=alert(1)>` in a post | Input is displayed as text and the script does not run | Pass | |
 | TC-08-01 | Happy path | Like another user's post | Like count increases by 1 | Pass | |
 | TC-08-02 | Happy path | Click the like button again | Like is removed and count decreases by 1, no duplicate likes | Pass | |
