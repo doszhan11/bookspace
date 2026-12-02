@@ -8,6 +8,7 @@ import { displayName } from '../lib/format'
 import { Avatar } from '../components/Avatar'
 import { Spinner } from '../components/Spinner'
 import { Alert } from '../components/Alert'
+import { useT } from '../i18n'
 
 type ProfileLite = Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>
 type Row = Friendship & { requester: ProfileLite; addressee: ProfileLite }
@@ -17,6 +18,7 @@ const SELECT = '*, requester:profiles!friendships_requester_id_fkey(id,username,
 /** US-06: friends list, incoming / outgoing requests, blocked users, people search. */
 export function FriendsPage() {
   const { user } = useAuth()
+  const { t } = useT()
   const [rows, setRows] = useState<Row[] | null>(null)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<ProfileLite[] | null>(null)
@@ -58,7 +60,7 @@ export function FriendsPage() {
   async function run(fn: () => Promise<{ error: unknown }>) {
     setError(null)
     const { error } = await fn()
-    if (error) setError((error as { message?: string }).message ?? 'Action failed')
+    if (error) setError((error as { message?: string }).message ?? t('friends.actionFailed'))
     await load()
   }
 
@@ -75,21 +77,21 @@ export function FriendsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold">Friends</h1>
+      <h1 className="text-2xl font-bold">{t('friends.title')}</h1>
       {error && <Alert kind="error">{error}</Alert>}
 
       <section className="card">
-        <label className="label" htmlFor="people">Find people</label>
-        <input id="people" className="input" placeholder="Search by username or name…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <label className="label" htmlFor="people">{t('friends.find')}</label>
+        <input id="people" className="input" placeholder={t('friends.searchPlaceholder')} value={query} onChange={(e) => setQuery(e.target.value)} />
         {results && (
           <ul className="mt-2 divide-y divide-stone-100">
-            {results.length === 0 && <li className="py-2 text-sm text-stone-500">No users found</li>}
+            {results.length === 0 && <li className="py-2 text-sm text-stone-500">{t('friends.noUsers')}</li>}
             {results.map((p) => (
               <Person key={p.id} p={p}>
                 {relatedIds.has(p.id) ? (
-                  <Link to={`/u/${p.username}`} className="btn-secondary">View</Link>
+                  <Link to={`/u/${p.username}`} className="btn-secondary">{t('friends.view')}</Link>
                 ) : (
-                  <button type="button" className="btn-primary" onClick={() => run(() => sendFriendRequest(user.id, p.id))}>Add friend</button>
+                  <button type="button" className="btn-primary" onClick={() => run(() => sendFriendRequest(user.id, p.id))}>{t('profile.addFriend')}</button>
                 )}
               </Person>
             ))}
@@ -99,12 +101,12 @@ export function FriendsPage() {
 
       {incoming.length > 0 && (
         <section className="card">
-          <h2 className="font-semibold">Friend requests <span className="text-stone-400">({incoming.length})</span></h2>
+          <h2 className="font-semibold">{t('friends.requests')} <span className="text-stone-400">({incoming.length})</span></h2>
           <ul className="divide-y divide-stone-100">
             {incoming.map((r) => (
               <Person key={r.id} p={other(r)}>
-                <button type="button" className="btn-primary" onClick={() => run(() => acceptFriendRequest(r.id))}>Accept</button>
-                <button type="button" className="btn-secondary" onClick={() => run(() => rejectFriendRequest(r.id))}>Reject</button>
+                <button type="button" className="btn-primary" onClick={() => run(() => acceptFriendRequest(r.id))}>{t('friends.accept')}</button>
+                <button type="button" className="btn-secondary" onClick={() => run(() => rejectFriendRequest(r.id))}>{t('friends.reject')}</button>
               </Person>
             ))}
           </ul>
@@ -112,15 +114,15 @@ export function FriendsPage() {
       )}
 
       <section className="card">
-        <h2 className="font-semibold">My friends <span className="text-stone-400">({friends.length})</span></h2>
+        <h2 className="font-semibold">{t('friends.mine')} <span className="text-stone-400">({friends.length})</span></h2>
         {friends.length === 0 ? (
-          <p className="py-2 text-sm text-stone-500">No friends yet. Search for people above.</p>
+          <p className="py-2 text-sm text-stone-500">{t('friends.none')}</p>
         ) : (
           <ul className="divide-y divide-stone-100">
             {friends.map((r) => (
               <Person key={r.id} p={other(r)}>
-                <Link to={`/u/${other(r).username}`} className="btn-secondary">Profile</Link>
-                <button type="button" className="btn-danger" onClick={() => { if (confirm('Remove this friend?')) void run(() => removeFriendship(r.id)) }}>Unfriend</button>
+                <Link to={`/u/${other(r).username}`} className="btn-secondary">{t('friends.profile')}</Link>
+                <button type="button" className="btn-danger" onClick={() => { if (confirm(t('friends.unfriendConfirm'))) void run(() => removeFriendship(r.id)) }}>{t('profile.unfriend')}</button>
               </Person>
             ))}
           </ul>
@@ -129,11 +131,11 @@ export function FriendsPage() {
 
       {outgoing.length > 0 && (
         <section className="card">
-          <h2 className="font-semibold">Sent requests</h2>
+          <h2 className="font-semibold">{t('friends.sent')}</h2>
           <ul className="divide-y divide-stone-100">
             {outgoing.map((r) => (
               <Person key={r.id} p={other(r)}>
-                <button type="button" className="btn-secondary" onClick={() => run(() => removeFriendship(r.id))}>Cancel</button>
+                <button type="button" className="btn-secondary" onClick={() => run(() => removeFriendship(r.id))}>{t('common.cancel')}</button>
               </Person>
             ))}
           </ul>
@@ -142,11 +144,11 @@ export function FriendsPage() {
 
       {blocked.length > 0 && (
         <section className="card">
-          <h2 className="font-semibold">Blocked</h2>
+          <h2 className="font-semibold">{t('friends.blocked')}</h2>
           <ul className="divide-y divide-stone-100">
             {blocked.map((r) => (
               <Person key={r.id} p={other(r)}>
-                <button type="button" className="btn-secondary" onClick={() => run(() => removeFriendship(r.id))}>Unblock</button>
+                <button type="button" className="btn-secondary" onClick={() => run(() => removeFriendship(r.id))}>{t('profile.unblock')}</button>
               </Person>
             ))}
           </ul>

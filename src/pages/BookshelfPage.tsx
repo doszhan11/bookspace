@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import type { Book, BookshelfItem, ReadingProgress, ShelfStatus } from '../lib/types'
-import { SHELF_LABELS } from '../lib/types'
+import { SHELF_STATUSES } from '../lib/types'
+import { useT } from '../i18n'
 import { BookCover } from '../components/BookCover'
 import { ProgressEditor } from '../components/ProgressEditor'
 import { Spinner } from '../components/Spinner'
@@ -13,6 +14,7 @@ type Item = BookshelfItem & { book: Book }
 /** US-04 (shelf with 3 statuses) + US-05 (progress on "Reading" books). */
 export function BookshelfPage() {
   const { user } = useAuth()
+  const { t } = useT()
   const [items, setItems] = useState<Item[] | null>(null)
   const [progress, setProgress] = useState<Record<string, ReadingProgress>>({})
   const [tab, setTab] = useState<ShelfStatus>('reading')
@@ -43,7 +45,7 @@ export function BookshelfPage() {
   }
 
   async function remove(item: Item) {
-    if (!confirm(`Remove "${item.book.title}" from your shelf?`)) return
+    if (!confirm(t('bookshelf.removeConfirm', { title: item.book.title }))) return
     const { error } = await supabase.from('bookshelf_items').delete().eq('id', item.id)
     if (!error) setItems((list) => (list ?? []).filter((i) => i.id !== item.id))
   }
@@ -56,8 +58,8 @@ export function BookshelfPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">My bookshelf</h1>
-        <Link to="/search" className="btn-primary">+ Find books</Link>
+        <h1 className="text-2xl font-bold">{t('bookshelf.title')}</h1>
+        <Link to="/search" className="btn-primary">{t('bookshelf.find')}</Link>
       </div>
 
       <nav className="flex gap-1 border-b border-stone-200">
@@ -68,14 +70,14 @@ export function BookshelfPage() {
             onClick={() => setTab(s)}
             className={`px-4 py-2 text-sm font-medium ${tab === s ? 'border-b-2 border-amber-700 text-amber-900' : 'text-stone-500 hover:text-stone-800'}`}
           >
-            {SHELF_LABELS[s]} <span className="text-stone-400">({counts[s]})</span>
+            {t(`shelf.${s}`)} <span className="text-stone-400">({counts[s]})</span>
           </button>
         ))}
       </nav>
 
       {visible.length === 0 ? (
         <p className="py-10 text-center text-stone-500">
-          Nothing here yet. <Link to="/search" className="text-amber-800 underline">Search for a book</Link> and add it to your shelf.
+          {t('bookshelf.empty')} <Link to="/search" className="text-amber-800 underline">{t('bookshelf.searchLink')}</Link> {t('bookshelf.emptyTail')}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -104,18 +106,18 @@ export function BookshelfPage() {
                         className="input w-auto"
                         value={item.status}
                         onChange={(e) => changeStatus(item, e.target.value as ShelfStatus)}
-                        aria-label="Shelf status"
+                        aria-label={t('bookshelf.status')}
                       >
-                        {(Object.keys(SHELF_LABELS) as ShelfStatus[]).map((s) => (
-                          <option key={s} value={s}>{SHELF_LABELS[s]}</option>
+                        {SHELF_STATUSES.map((s) => (
+                          <option key={s} value={s}>{t(`shelf.${s}`)}</option>
                         ))}
                       </select>
                       {(item.status === 'reading' || pr) && (
                         <button type="button" className="btn-secondary" onClick={() => setEditing(editing === item.id ? null : item.id)}>
-                          {editing === item.id ? 'Close' : pr ? 'Update progress' : 'Track progress'}
+                          {editing === item.id ? t('common.close') : pr ? t('bookshelf.updateProgress') : t('bookshelf.trackProgress')}
                         </button>
                       )}
-                      <button type="button" className="btn-danger" onClick={() => remove(item)}>Remove</button>
+                      <button type="button" className="btn-danger" onClick={() => remove(item)}>{t('common.remove')}</button>
                     </div>
                   </div>
                 </div>

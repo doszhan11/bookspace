@@ -37,8 +37,30 @@ interface OpenLibraryDoc {
   first_sentence?: string[]
 }
 
+/** ISBN-13 -> ISBN-10 (only for the 978 prefix). */
+export function isbn13to10(isbn: string | null): string | null {
+  if (!isbn) return null
+  const digits = isbn.replace(/[^0-9Xx]/g, '')
+  if (digits.length === 10) return digits.toUpperCase()
+  if (digits.length !== 13 || !digits.startsWith('978')) return null
+  const core = digits.slice(3, 12)
+  let sum = 0
+  for (let i = 0; i < 9; i++) sum += (10 - i) * Number(core[i])
+  const check = (11 - (sum % 11)) % 11
+  return core + (check === 10 ? 'X' : String(check))
+}
+
+/** Fast CDN cover by ISBN; Open Library covers redirect to archive.org and load slowly. */
+export function coverByIsbn(isbn: string | null): string | null {
+  const isbn10 = isbn13to10(isbn)
+  return isbn10 ? `https://images-na.ssl-images-amazon.com/images/P/${isbn10}.01.LZZZZZZZ.jpg` : null
+}
+
+const GOOGLE_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY as string | undefined
+
 async function searchGoogleBooks(query: string): Promise<ExternalBook[]> {
-  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=20&printType=books`
+  const key = GOOGLE_KEY ? `&key=${encodeURIComponent(GOOGLE_KEY)}` : ''
+  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=20&printType=books${key}`
   const res = await fetch(url)
   if (!res.ok) throw new Error(`Google Books ${res.status}`)
   const json = (await res.json()) as { items?: GoogleVolume[] }
@@ -75,7 +97,9 @@ async function searchOpenLibrary(query: string): Promise<ExternalBook[]> {
       author: d.author_name?.join(', ') ?? null,
       isbn: d.isbn?.find((i) => i.length === 13) ?? d.isbn?.[0] ?? null,
       description: d.first_sentence?.[0] ?? null,
-      cover_url: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null,
+      cover_url:
+        coverByIsbn(d.isbn?.find((i) => i.length === 13) ?? d.isbn?.[0] ?? null)
+        ?? (d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null),
       genre: d.subject?.[0] ?? null,
       page_count: d.number_of_pages_median ?? null,
     }))

@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import type { ClubDiscussion, ClubMessage, ClubRole } from '../lib/types'
-import { displayName, formatDateTime } from '../lib/format'
+import { displayName, useFormat } from '../lib/format'
+import { useT } from '../i18n'
 import { Avatar } from '../components/Avatar'
 import { BookCover } from '../components/BookCover'
 import { Spinner } from '../components/Spinner'
@@ -13,6 +14,8 @@ import { Alert } from '../components/Alert'
 export function DiscussionPage() {
   const { id: clubId, discussionId } = useParams()
   const { user } = useAuth()
+  const { t } = useT()
+  const { dateTime } = useFormat()
   const [discussion, setDiscussion] = useState<(ClubDiscussion & { club: { id: string; name: string } }) | null | undefined>(undefined)
   const [messages, setMessages] = useState<ClubMessage[] | null>(null)
   const [myRole, setMyRole] = useState<ClubRole | null>(null)
@@ -53,8 +56,8 @@ export function DiscussionPage() {
   if (discussion === null) {
     return (
       <div className="py-20 text-center">
-        <h1 className="text-xl font-bold">Discussion not found</h1>
-        <Link to="/clubs" className="btn-secondary mt-4">All clubs</Link>
+        <h1 className="text-xl font-bold">{t('discussion.notFound')}</h1>
+        <Link to="/clubs" className="btn-secondary mt-4">{t('club.all')}</Link>
       </div>
     )
   }
@@ -85,7 +88,7 @@ export function DiscussionPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <nav className="text-sm text-stone-500">
-        <Link to="/clubs" className="hover:underline">Clubs</Link> / <Link to={`/clubs/${discussion.club?.id ?? clubId}`} className="hover:underline">{discussion.club?.name ?? 'Club'}</Link>
+        <Link to="/clubs" className="hover:underline">{t('nav.clubs')}</Link> / <Link to={`/clubs/${discussion.club?.id ?? clubId}`} className="hover:underline">{discussion.club?.name ?? ''}</Link>
       </nav>
       <header className="card flex items-center gap-3">
         {discussion.book && (
@@ -100,15 +103,15 @@ export function DiscussionPage() {
 
       <section className="card space-y-3">
         {messages === null && <Spinner />}
-        {messages?.length === 0 && <p className="text-center text-sm text-stone-500">No messages yet.</p>}
+        {messages?.length === 0 && <p className="text-center text-sm text-stone-500">{t('discussion.noMessages')}</p>}
         {messages?.map((m) => (
           <div key={m.id} className="flex gap-3">
             <Link to={`/u/${m.author?.username ?? ''}`}><Avatar url={m.author?.avatar_url} name={displayName(m.author)} size={32} /></Link>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-xs text-stone-500">
                 <Link to={`/u/${m.author?.username ?? ''}`} className="font-semibold text-stone-800 hover:underline">{displayName(m.author)}</Link>
-                {formatDateTime(m.created_at)}
-                {canDelete(m) && <button type="button" className="ml-auto hover:text-red-700" onClick={() => remove(m)}>Delete</button>}
+                {dateTime(m.created_at)}
+                {canDelete(m) && <button type="button" className="ml-auto hover:text-red-700" onClick={() => remove(m)}>{t('common.delete')}</button>}
               </div>
               <p className="whitespace-pre-wrap text-sm">{m.content}</p>
             </div>
@@ -119,11 +122,11 @@ export function DiscussionPage() {
 
       {myRole ? (
         <form onSubmit={send} className="flex gap-2">
-          <input className="input" placeholder="Write a message…" value={text} onChange={(e) => setText(e.target.value)} maxLength={5000} />
-          <button type="submit" className="btn-primary" disabled={busy || !text.trim()}>Send</button>
+          <input className="input" placeholder={t('messages.placeholder')} value={text} onChange={(e) => setText(e.target.value)} maxLength={5000} />
+          <button type="submit" className="btn-primary" disabled={busy || !text.trim()}>{t('common.send')}</button>
         </form>
       ) : (
-        <p className="text-center text-sm text-stone-500">Join the club to take part in the discussion.</p>
+        <p className="text-center text-sm text-stone-500">{t('discussion.joinToTakePart')}</p>
       )}
     </div>
   )

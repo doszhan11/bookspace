@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { useT } from '../i18n'
 
 type Target =
   | { type: 'user'; reportedUserId: string }
@@ -11,6 +12,7 @@ type Target =
 /** "Report" control for posts, comments, reviews and profiles. */
 export function ReportButton({ target, className = '' }: { target: Target; className?: string }) {
   const { user } = useAuth()
+  const { t } = useT()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
@@ -35,17 +37,17 @@ export function ReportButton({ target, className = '' }: { target: Target; class
   return (
     <span className={`relative inline-block ${className}`}>
       <button type="button" className="text-xs text-stone-400 hover:text-red-700" onClick={() => setOpen((o) => !o)}>
-        Report
+        {t('common.report')}
       </button>
       {open && (
         <form onSubmit={submit} className="absolute right-0 z-10 mt-1 w-64 rounded-lg border border-stone-200 bg-white p-3 shadow-lg">
-          <label className="label">Why are you reporting this {target.type}?</label>
+          <label className="label">{t('report.why', { type: t(`report.type.${target.type}`) })}</label>
           <textarea className="input" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} required maxLength={1000} />
-          {state === 'done' && <p className="mt-1 text-xs text-green-700">Thanks, your report was sent.</p>}
-          {state === 'error' && <p className="mt-1 text-xs text-red-700">Could not send the report.</p>}
+          {state === 'done' && <p className="mt-1 text-xs text-green-700">{t('report.sent')}</p>}
+          {state === 'error' && <p className="mt-1 text-xs text-red-700">{t('report.failed')}</p>}
           <div className="mt-2 flex justify-end gap-2">
-            <button type="button" className="btn-secondary px-2 py-1 text-xs" onClick={() => setOpen(false)}>Cancel</button>
-            <button type="submit" className="btn-danger px-2 py-1 text-xs" disabled={state === 'busy' || !reason.trim()}>Send</button>
+            <button type="button" className="btn-secondary px-2 py-1 text-xs" onClick={() => setOpen(false)}>{t('common.cancel')}</button>
+            <button type="submit" className="btn-danger px-2 py-1 text-xs" disabled={state === 'busy' || !reason.trim()}>{t('common.send')}</button>
           </div>
         </form>
       )}

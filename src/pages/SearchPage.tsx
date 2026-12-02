@@ -4,10 +4,12 @@ import { ensureBook, searchBooks, type ExternalBook } from '../lib/books'
 import { BookCover } from '../components/BookCover'
 import { Alert } from '../components/Alert'
 import { Spinner } from '../components/Spinner'
+import { useT } from '../i18n'
 
 /** US-03: search books by title or author through Google Books (fallback Open Library). */
 export function SearchPage() {
   const [params, setParams] = useSearchParams()
+  const { t } = useT()
   const navigate = useNavigate()
   const [query, setQuery] = useState(params.get('q') ?? '')
   const [results, setResults] = useState<ExternalBook[] | null>(null)
@@ -27,7 +29,7 @@ export function SearchPage() {
       setResults(results)
       setSource(source)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Search failed')
+      setError(e instanceof Error ? e.message : t('search.failed'))
       setResults([])
     } finally {
       setLoading(false)
@@ -46,7 +48,7 @@ export function SearchPage() {
       const saved = await ensureBook(book)
       navigate(`/books/${saved.id}`)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not open the book')
+      setError(e instanceof Error ? e.message : t('search.openFailed'))
       setOpening(null)
     }
   }
@@ -60,17 +62,17 @@ export function SearchPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Search books</h1>
+      <h1 className="text-2xl font-bold">{t('search.title')}</h1>
       <form onSubmit={onSubmit} className="flex gap-2">
         <input
           className="input"
-          placeholder="Title or author, e.g. Abai"
+          placeholder={t('search.placeholder')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           autoFocus
         />
         <button type="submit" className="btn-primary" disabled={loading || !query.trim()}>
-          {loading ? 'Searching…' : 'Search'}
+          {loading ? t('search.busy') : t('search.button')}
         </button>
       </form>
 
@@ -78,13 +80,13 @@ export function SearchPage() {
       {loading && <Spinner />}
 
       {!loading && results !== null && results.length === 0 && (
-        <p className="py-10 text-center text-stone-500">No books found</p>
+        <p className="py-10 text-center text-stone-500">{t('search.none')}</p>
       )}
 
       {!loading && results && results.length > 0 && (
         <>
           <p className="text-xs text-stone-500">
-            {results.length} results from {source === 'google' ? 'Google Books' : 'Open Library'}. Click a book to open it.
+            {t('search.results', { n: results.length, source: source === 'google' ? 'Google Books' : 'Open Library' })}
           </p>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((b) => (
@@ -98,10 +100,10 @@ export function SearchPage() {
                   <BookCover url={b.cover_url} title={b.title} className="h-28 w-20 shrink-0" />
                   <div className="min-w-0">
                     <div className="line-clamp-2 font-semibold">{b.title}</div>
-                    <div className="truncate text-sm text-stone-600">{b.author ?? 'Unknown author'}</div>
-                    {b.page_count && <div className="mt-1 text-xs text-stone-500">{b.page_count} pages</div>}
+                    <div className="truncate text-sm text-stone-600">{b.author ?? t('common.unknownAuthor')}</div>
+                    {b.page_count && <div className="mt-1 text-xs text-stone-500">{t('common.pages', { n: b.page_count })}</div>}
                     {b.genre && <div className="truncate text-xs text-stone-500">{b.genre}</div>}
-                    {opening === b.external_id && <div className="mt-1 text-xs text-amber-700">Opening…</div>}
+                    {opening === b.external_id && <div className="mt-1 text-xs text-amber-700">{t('search.opening')}</div>}
                   </div>
                 </button>
               </li>
@@ -112,7 +114,7 @@ export function SearchPage() {
 
       {results === null && !loading && (
         <p className="py-10 text-center text-sm text-stone-500">
-          Search for a title or author. Books you open are saved to BookSpace so you can add them to your shelf.
+          {t('search.intro')}
         </p>
       )}
     </div>

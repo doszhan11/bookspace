@@ -49,31 +49,31 @@ where u.email like '%@bookspace.test'
 insert into public.books (id, title, author, isbn, description, cover_url, genre, page_count, external_id) values
   ('b0000000-0000-4000-8000-000000000001', '1984', 'George Orwell', '9780451524935',
    'A dystopian novel about surveillance, truth and the individual under a totalitarian regime.',
-   'https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg?default=false', 'Dystopian fiction', 328, 'seed:1984'),
+   'https://images-na.ssl-images-amazon.com/images/P/0451524934.01.LZZZZZZZ.jpg', 'Dystopian fiction', 328, 'seed:1984'),
   ('b0000000-0000-4000-8000-000000000002', 'Pride and Prejudice', 'Jane Austen', '9780141439518',
    'Elizabeth Bennet and Mr Darcy navigate manners, pride and love in Regency England.',
-   'https://covers.openlibrary.org/b/isbn/9780141439518-M.jpg?default=false', 'Classic romance', 480, 'seed:pride-and-prejudice'),
+   'https://images-na.ssl-images-amazon.com/images/P/0141439513.01.LZZZZZZZ.jpg', 'Classic romance', 480, 'seed:pride-and-prejudice'),
   ('b0000000-0000-4000-8000-000000000003', 'The Great Gatsby', 'F. Scott Fitzgerald', '9780743273565',
    'Jay Gatsby chases the green light and the American dream in the Jazz Age.',
-   'https://covers.openlibrary.org/b/isbn/9780743273565-M.jpg?default=false', 'Classic', 180, 'seed:great-gatsby'),
+   'https://images-na.ssl-images-amazon.com/images/P/0743273567.01.LZZZZZZZ.jpg', 'Classic', 180, 'seed:great-gatsby'),
   ('b0000000-0000-4000-8000-000000000004', 'To Kill a Mockingbird', 'Harper Lee', '9780061120084',
    'Scout Finch grows up in Alabama while her father defends a Black man falsely accused of a crime.',
-   'https://covers.openlibrary.org/b/isbn/9780061120084-M.jpg?default=false', 'Classic', 336, 'seed:to-kill-a-mockingbird'),
+   'https://images-na.ssl-images-amazon.com/images/P/0061120081.01.LZZZZZZZ.jpg', 'Classic', 336, 'seed:to-kill-a-mockingbird'),
   ('b0000000-0000-4000-8000-000000000005', 'Crime and Punishment', 'Fyodor Dostoevsky', '9780143058144',
    'Raskolnikov commits a murder and is pursued by guilt, conscience and a patient detective.',
-   'https://covers.openlibrary.org/b/isbn/9780143058144-M.jpg?default=false', 'Classic', 671, 'seed:crime-and-punishment'),
+   'https://images-na.ssl-images-amazon.com/images/P/0143058142.01.LZZZZZZZ.jpg', 'Classic', 671, 'seed:crime-and-punishment'),
   ('b0000000-0000-4000-8000-000000000006', 'The Hobbit', 'J.R.R. Tolkien', '9780547928227',
    'Bilbo Baggins leaves the Shire with thirteen dwarves and a wizard to reclaim a dragon''s treasure.',
-   'https://covers.openlibrary.org/b/isbn/9780547928227-M.jpg?default=false', 'Fantasy', 300, 'seed:the-hobbit'),
+   'https://images-na.ssl-images-amazon.com/images/P/054792822X.01.LZZZZZZZ.jpg', 'Fantasy', 300, 'seed:the-hobbit'),
   ('b0000000-0000-4000-8000-000000000007', 'The Alchemist', 'Paulo Coelho', '9780062315007',
    'Santiago, a shepherd boy, travels from Andalusia to Egypt in search of a treasure and his Personal Legend.',
-   'https://covers.openlibrary.org/b/isbn/9780062315007-M.jpg?default=false', 'Fiction', 208, 'seed:the-alchemist'),
+   'https://images-na.ssl-images-amazon.com/images/P/0062315005.01.LZZZZZZZ.jpg', 'Fiction', 208, 'seed:the-alchemist'),
   ('b0000000-0000-4000-8000-000000000008', 'Sapiens: A Brief History of Humankind', 'Yuval Noah Harari', '9780062316097',
    'How Homo sapiens came to dominate the planet, from the Cognitive Revolution to the present.',
-   'https://covers.openlibrary.org/b/isbn/9780062316097-M.jpg?default=false', 'Non-fiction', 464, 'seed:sapiens'),
+   'https://images-na.ssl-images-amazon.com/images/P/0062316095.01.LZZZZZZZ.jpg', 'Non-fiction', 464, 'seed:sapiens'),
   ('b0000000-0000-4000-8000-000000000009', 'The Little Prince', 'Antoine de Saint-Exupéry', '9780156012195',
    'A pilot stranded in the desert meets a young prince who has travelled from a tiny asteroid.',
-   'https://covers.openlibrary.org/b/isbn/9780156012195-M.jpg?default=false', 'Fable', 96, 'seed:the-little-prince'),
+   'https://images-na.ssl-images-amazon.com/images/P/0156012197.01.LZZZZZZZ.jpg', 'Fable', 96, 'seed:the-little-prince'),
   ('b0000000-0000-4000-8000-000000000010', 'The Path of Abai', 'Mukhtar Auezov', null,
    'An epic novel about the life of the Kazakh poet and philosopher Abai Kunanbaiuly. (No cover in the API - shows the default cover.)',
    null, 'Historical novel', 400, 'seed:abai-zholy')
@@ -82,7 +82,7 @@ on conflict (id) do nothing;
 -- ---------- profiles, themes
 insert into public.profile_themes (id, book_id, background_image_url, color_scheme, is_visible) values
   ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
-   'https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg?default=false', '#1f2937', true)
+   'https://images-na.ssl-images-amazon.com/images/P/0451524934.01.LZZZZZZZ.jpg', '#1f2937', true)
 on conflict (id) do nothing;
 
 update public.profiles set
@@ -223,6 +223,27 @@ insert into public.club_messages (discussion_id, user_id, content) values
   ('80000000-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222', 'The two-minute hate. Social media has made it a daily ritual.'),
   ('80000000-0000-4000-8000-000000000001', '33333333-3333-4333-8333-333333333333', 'Doublethink. We are all very good at it.'),
   ('80000000-0000-4000-8000-000000000002', '22222222-2222-4222-8222-222222222222', 'The heat of St Petersburg in July is practically a character.');
+
+-- ---------- extra posts and reviews in three languages
+insert into public.posts (user_id, book_id, content, visibility) values
+  ('33333333-3333-4333-8333-333333333333', 'b0000000-0000-4000-8000-000000000002', 'Третий раз перечитываю «Гордость и предубеждение». Мистер Коллинз всё так же невыносим.', 'public'),
+  ('22222222-2222-4222-8222-222222222222', 'b0000000-0000-4000-8000-000000000010', 'Абай жолын оқып бастадым. Тіл байлығы керемет, баяу оқып жатырмын.', 'public'),
+  ('44444444-4444-4444-8444-444444444444', 'b0000000-0000-4000-8000-000000000008', 'Sapiens: the chapter on money is the best explanation of trust I have read.', 'public'),
+  ('11111111-1111-4111-8111-111111111111', 'b0000000-0000-4000-8000-000000000009', 'Маленький принц за один вечер. Плакала на розе, как в десять лет.', 'friends');
+insert into public.reviews (user_id, book_id, rating, review_text) values
+  ('22222222-2222-4222-8222-222222222222', 'b0000000-0000-4000-8000-000000000010', 5, 'Қазақ әдебиетінің шыңы. Әр тарауы жеке дүние.'),
+  ('33333333-3333-4333-8333-333333333333', 'b0000000-0000-4000-8000-000000000009', 5, 'Книга, которую нужно перечитывать каждые пять лет.'),
+  ('44444444-4444-4444-8444-444444444444', 'b0000000-0000-4000-8000-000000000008', 4, 'Dense but rewarding. Lost a star for the last third.'),
+  ('11111111-1111-4111-8111-111111111111', 'b0000000-0000-4000-8000-000000000006', 5, 'Comfort read. Bilbo forever.')
+on conflict (user_id, book_id) do nothing;
+insert into public.bookshelf_items (user_id, book_id, status) values
+  ('22222222-2222-4222-8222-222222222222', 'b0000000-0000-4000-8000-000000000010', 'reading'),
+  ('44444444-4444-4444-8444-444444444444', 'b0000000-0000-4000-8000-000000000008', 'read'),
+  ('33333333-3333-4333-8333-333333333333', 'b0000000-0000-4000-8000-000000000004', 'want_to_read')
+on conflict do nothing;
+insert into public.reading_progress (user_id, book_id, current_page, total_pages, visibility) values
+  ('22222222-2222-4222-8222-222222222222', 'b0000000-0000-4000-8000-000000000010', 120, 400, 'friends')
+on conflict do nothing;
 
 -- ---------- one example report
 insert into public.reports (reporter_id, reported_user_id, post_id, reason, status) values

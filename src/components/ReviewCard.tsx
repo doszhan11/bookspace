@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import type { Review, ReviewComment } from '../lib/types'
-import { displayName, timeAgo } from '../lib/format'
+import { displayName, useFormat } from '../lib/format'
+import { useT } from '../i18n'
 import { Avatar } from './Avatar'
 import { ReportButton } from './ReportButton'
 import { StarRating } from './StarRating'
@@ -18,6 +19,8 @@ interface Props {
 /** US-09: a review with rating, likes and comments. */
 export function ReviewCard({ review, liked: initialLiked, onDeleted, onEdit }: Props) {
   const { user } = useAuth()
+  const { t } = useT()
+  const { ago } = useFormat()
   const me = user!.id
   const isOwner = review.user_id === me
   const [liked, setLiked] = useState(initialLiked)
@@ -83,7 +86,7 @@ export function ReviewCard({ review, liked: initialLiked, onDeleted, onEdit }: P
   }
 
   async function deleteReview() {
-    if (!confirm('Delete your review?')) return
+    if (!confirm(t('review.deleteConfirm'))) return
     const { error } = await supabase.from('reviews').delete().eq('id', review.id)
     if (!error) onDeleted?.(review.id)
   }
@@ -98,13 +101,13 @@ export function ReviewCard({ review, liked: initialLiked, onDeleted, onEdit }: P
           <Link to={`/u/${review.author?.username ?? ''}`} className="font-semibold hover:underline">{displayName(review.author)}</Link>
           <div className="flex items-center gap-2 text-xs text-stone-500">
             <StarRating value={review.rating} size="sm" />
-            {timeAgo(review.updated_at)}
+            {ago(review.updated_at)}
           </div>
         </div>
         {isOwner ? (
           <span className="flex gap-2 text-xs">
-            {onEdit && <button type="button" className="text-stone-400 hover:text-stone-800" onClick={onEdit}>Edit</button>}
-            <button type="button" className="text-stone-400 hover:text-red-700" onClick={deleteReview}>Delete</button>
+            {onEdit && <button type="button" className="text-stone-400 hover:text-stone-800" onClick={onEdit}>{t('common.edit')}</button>}
+            <button type="button" className="text-stone-400 hover:text-red-700" onClick={deleteReview}>{t('common.delete')}</button>
           </span>
         ) : (
           <ReportButton target={{ type: 'review', id: review.id, reportedUserId: review.user_id }} />
@@ -119,8 +122,8 @@ export function ReviewCard({ review, liked: initialLiked, onDeleted, onEdit }: P
       </footer>
       {showComments && (
         <div className="mt-3 border-t border-stone-100 pt-3">
-          {comments === null && <p className="text-sm text-stone-500">Loading…</p>}
-          {comments?.length === 0 && <p className="text-sm text-stone-500">No comments yet.</p>}
+          {comments === null && <p className="text-sm text-stone-500">{t('common.loading')}</p>}
+          {comments?.length === 0 && <p className="text-sm text-stone-500">{t('comments.none')}</p>}
           <ul className="space-y-3">
             {comments?.map((c) => (
               <li key={c.id} className="flex gap-2">
@@ -128,9 +131,9 @@ export function ReviewCard({ review, liked: initialLiked, onDeleted, onEdit }: P
                 <div className="min-w-0 flex-1 rounded-lg bg-stone-50 px-3 py-2">
                   <div className="flex items-center gap-2 text-xs text-stone-500">
                     <Link to={`/u/${c.author?.username ?? ''}`} className="font-semibold text-stone-800 hover:underline">{displayName(c.author)}</Link>
-                    {timeAgo(c.created_at)}
+                    {ago(c.created_at)}
                     {c.user_id === me && (
-                      <button type="button" className="ml-auto hover:text-red-700" onClick={() => deleteComment(c.id)}>Delete</button>
+                      <button type="button" className="ml-auto hover:text-red-700" onClick={() => deleteComment(c.id)}>{t('common.delete')}</button>
                     )}
                   </div>
                   <p className="whitespace-pre-wrap text-sm">{c.content}</p>
@@ -139,8 +142,8 @@ export function ReviewCard({ review, liked: initialLiked, onDeleted, onEdit }: P
             ))}
           </ul>
           <form onSubmit={addComment} className="mt-3 flex gap-2">
-            <input className="input" placeholder="Write a comment…" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
-            <button type="submit" className="btn-primary" disabled={busy || !text.trim()}>Post</button>
+            <input className="input" placeholder={t('comments.placeholder')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+            <button type="submit" className="btn-primary" disabled={busy || !text.trim()}>{t('common.send')}</button>
           </form>
         </div>
       )}

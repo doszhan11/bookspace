@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import type { Comment, Post } from '../lib/types'
-import { VISIBILITY_LABELS } from '../lib/types'
-import { displayName, timeAgo } from '../lib/format'
+import { displayName, useFormat } from '../lib/format'
+import { useT } from '../i18n'
 import { Avatar } from './Avatar'
 import { BookCover } from './BookCover'
 import { ReportButton } from './ReportButton'
@@ -18,6 +18,8 @@ interface Props {
 /** US-07 / US-08: a post with its book, like button and comments. */
 export function PostCard({ post, liked: initialLiked, onDeleted }: Props) {
   const { user } = useAuth()
+  const { t } = useT()
+  const { ago } = useFormat()
   const me = user!.id
   const [liked, setLiked] = useState(initialLiked)
   const [likes, setLikes] = useState(post.likes_count)
@@ -83,7 +85,7 @@ export function PostCard({ post, liked: initialLiked, onDeleted }: Props) {
   }
 
   async function deletePost() {
-    if (!confirm('Delete this post?')) return
+    if (!confirm(t('post.deleteConfirm'))) return
     const { error } = await supabase.from('posts').delete().eq('id', post.id)
     if (!error) onDeleted?.(post.id)
   }
@@ -99,12 +101,12 @@ export function PostCard({ post, liked: initialLiked, onDeleted }: Props) {
             {displayName(post.author)}
           </Link>
           <div className="text-xs text-stone-500">
-            {timeAgo(post.created_at)}
-            {isOwner && <span className="ml-2 rounded bg-stone-100 px-1.5 py-0.5">{VISIBILITY_LABELS[post.visibility]}</span>}
+            {ago(post.created_at)}
+            {isOwner && <span className="ml-2 rounded bg-stone-100 px-1.5 py-0.5">{t(`visibility.${post.visibility}`)}</span>}
           </div>
         </div>
         {isOwner ? (
-          <button type="button" className="text-xs text-stone-400 hover:text-red-700" onClick={deletePost}>Delete</button>
+          <button type="button" className="text-xs text-stone-400 hover:text-red-700" onClick={deletePost}>{t('common.delete')}</button>
         ) : (
           <ReportButton target={{ type: 'post', id: post.id, reportedUserId: post.user_id }} />
         )}
@@ -138,8 +140,8 @@ export function PostCard({ post, liked: initialLiked, onDeleted }: Props) {
 
       {showComments && (
         <div className="mt-3 border-t border-stone-100 pt-3">
-          {comments === null && <p className="text-sm text-stone-500">Loading…</p>}
-          {comments?.length === 0 && <p className="text-sm text-stone-500">No comments yet.</p>}
+          {comments === null && <p className="text-sm text-stone-500">{t('common.loading')}</p>}
+          {comments?.length === 0 && <p className="text-sm text-stone-500">{t('comments.none')}</p>}
           <ul className="space-y-3">
             {comments?.map((c) => (
               <li key={c.id} className="flex gap-2">
@@ -149,10 +151,10 @@ export function PostCard({ post, liked: initialLiked, onDeleted }: Props) {
                     <Link to={`/u/${c.author?.username ?? ''}`} className="font-semibold text-stone-800 hover:underline">
                       {displayName(c.author)}
                     </Link>
-                    {timeAgo(c.created_at)}
+                    {ago(c.created_at)}
                     <span className="ml-auto">
                       {c.user_id === me ? (
-                        <button type="button" className="hover:text-red-700" onClick={() => deleteComment(c.id)}>Delete</button>
+                        <button type="button" className="hover:text-red-700" onClick={() => deleteComment(c.id)}>{t('common.delete')}</button>
                       ) : (
                         <ReportButton target={{ type: 'comment', id: c.id, reportedUserId: c.user_id }} />
                       )}
@@ -166,12 +168,12 @@ export function PostCard({ post, liked: initialLiked, onDeleted }: Props) {
           <form onSubmit={addComment} className="mt-3 flex gap-2">
             <input
               className="input"
-              placeholder="Write a comment…"
+              placeholder={t('comments.placeholder')}
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               maxLength={2000}
             />
-            <button type="submit" className="btn-primary" disabled={busy || !newComment.trim()}>Post</button>
+            <button type="submit" className="btn-primary" disabled={busy || !newComment.trim()}>{t('common.send')}</button>
           </form>
         </div>
       )}

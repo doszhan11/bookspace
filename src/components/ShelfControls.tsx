@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import type { BookshelfItem, ShelfStatus } from '../lib/types'
-import { SHELF_LABELS } from '../lib/types'
+import { SHELF_STATUSES } from '../lib/types'
+import { useT } from '../i18n'
 
 interface Props {
   bookId: string
@@ -13,6 +14,7 @@ interface Props {
 /** US-04: add to shelf / change status (no duplicates) / remove. */
 export function ShelfControls({ bookId, item, onChange }: Props) {
   const { user } = useAuth()
+  const { t } = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -40,7 +42,7 @@ export function ShelfControls({ bookId, item, onChange }: Props) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {(Object.keys(SHELF_LABELS) as ShelfStatus[]).map((s) => (
+        {SHELF_STATUSES.map((s) => (
           <button
             key={s}
             type="button"
@@ -49,14 +51,14 @@ export function ShelfControls({ bookId, item, onChange }: Props) {
             className={item?.status === s ? 'btn-primary' : 'btn-secondary'}
             aria-pressed={item?.status === s}
           >
-            {SHELF_LABELS[s]}
+            {t(`shelf.${s}`)}
           </button>
         ))}
         {item && (
-          <button type="button" className="btn-danger" disabled={busy} onClick={remove}>Remove from shelf</button>
+          <button type="button" className="btn-danger" disabled={busy} onClick={remove}>{t('shelfCtl.remove')}</button>
         )}
       </div>
-      {!item && <p className="text-xs text-stone-500">Add to shelf: pick a status.</p>}
+      {!item && <p className="text-xs text-stone-500">{t('shelfCtl.hint')}</p>}
       {error && <p className="text-xs text-red-700">{error}</p>}
     </div>
   )

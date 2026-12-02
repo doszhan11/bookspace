@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Book } from '../lib/types'
 import { BookCover } from './BookCover'
+import { useT } from '../i18n'
 
 type BookLite = Pick<Book, 'id' | 'title' | 'author' | 'cover_url'>
 
@@ -14,7 +15,8 @@ interface Props {
 }
 
 /** Searches books already cached in BookSpace (add new ones from the Search page). */
-export function BookPicker({ value, onChange, placeholder = 'Search a book…', shelfOf }: Props) {
+export function BookPicker({ value, onChange, placeholder, shelfOf }: Props) {
+  const { t } = useT()
   const [query, setQuery] = useState('')
   const [options, setOptions] = useState<BookLite[]>([])
   const [open, setOpen] = useState(false)
@@ -53,7 +55,7 @@ export function BookPicker({ value, onChange, placeholder = 'Search a book…', 
           <div className="truncate text-xs text-stone-500">{value.author}</div>
         </div>
         <button type="button" className="btn-secondary px-2 py-1 text-xs" onClick={() => onChange(null)}>
-          Remove
+          {t('common.remove')}
         </button>
       </div>
     )
@@ -64,14 +66,14 @@ export function BookPicker({ value, onChange, placeholder = 'Search a book…', 
       <input
         className="input"
         value={query}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('bookPicker.placeholder')}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open && (
         <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-stone-200 bg-white shadow-lg">
-          {options.length === 0 && <li className="px-3 py-2 text-sm text-stone-500">No books found</li>}
+          {options.length === 0 && <li className="px-3 py-2 text-sm text-stone-500">{t('bookPicker.none')}</li>}
           {options.map((b) => (
             <li key={b.id}>
               <button

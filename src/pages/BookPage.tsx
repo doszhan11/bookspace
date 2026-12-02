@@ -13,6 +13,7 @@ import { PostCard } from '../components/PostCard'
 import { StarRating } from '../components/StarRating'
 import { Spinner } from '../components/Spinner'
 import { Alert } from '../components/Alert'
+import { useT } from '../i18n'
 
 const REVIEW_SELECT = '*, author:profiles(id,username,display_name,avatar_url)'
 
@@ -20,6 +21,7 @@ const REVIEW_SELECT = '*, author:profiles(id,username,display_name,avatar_url)'
 export function BookPage() {
   const { id } = useParams()
   const { user } = useAuth()
+  const { t } = useT()
   const [book, setBook] = useState<Book | null | undefined>(undefined)
   const [shelfItem, setShelfItem] = useState<BookshelfItem | null>(null)
   const [progress, setProgress] = useState<ReadingProgress | null>(null)
@@ -73,8 +75,8 @@ export function BookPage() {
   if (book === null) {
     return (
       <div className="py-20 text-center">
-        <h1 className="text-xl font-bold">Book not found</h1>
-        <Link to="/search" className="btn-secondary mt-4">Back to search</Link>
+        <h1 className="text-xl font-bold">{t('book.notFound')}</h1>
+        <Link to="/search" className="btn-secondary mt-4">{t('book.backToSearch')}</Link>
       </div>
     )
   }
@@ -85,7 +87,7 @@ export function BookPage() {
   async function submitReview(e: FormEvent) {
     e.preventDefault()
     if (!user || !book) return
-    if (rating < 1) { setError('Pick a rating from 1 to 5.'); return }
+    if (rating < 1) { setError(t('book.pickRating')); return }
     setBusy(true)
     setError(null)
     // one review per user per book: a new review replaces the old one (US-09)
@@ -106,9 +108,9 @@ export function BookPage() {
         <div className="min-w-0 flex-1 space-y-3">
           <div>
             <h1 className="text-2xl font-bold">{book.title}</h1>
-            <p className="text-stone-600">{book.author ?? 'Unknown author'}</p>
+            <p className="text-stone-600">{book.author ?? t('common.unknownAuthor')}</p>
             <div className="mt-1 flex flex-wrap gap-x-4 text-sm text-stone-500">
-              {book.page_count ? <span>{book.page_count} pages</span> : null}
+              {book.page_count ? <span>{t('common.pages', { n: book.page_count })}</span> : null}
               {book.genre && <span>{book.genre}</span>}
               {book.isbn && <span>ISBN {book.isbn}</span>}
             </div>
@@ -117,10 +119,10 @@ export function BookPage() {
                 <>
                   <StarRating value={Math.round(avg)} size="sm" />
                   <span className="font-semibold">{avg.toFixed(1)}</span>
-                  <span className="text-sm text-stone-500">({reviews?.length} review{reviews?.length === 1 ? '' : 's'})</span>
+                  <span className="text-sm text-stone-500">{t('book.reviewsCount', { n: reviews?.length ?? 0 })}</span>
                 </>
               ) : (
-                <span className="text-sm text-stone-500">No ratings yet</span>
+                <span className="text-sm text-stone-500">{t('book.noRatings')}</span>
               )}
             </div>
           </div>
@@ -130,12 +132,12 @@ export function BookPage() {
             </p>
           )}
           <div className="border-t border-stone-100 pt-3">
-            <h2 className="label">My shelf</h2>
+            <h2 className="label">{t('book.myShelf')}</h2>
             <ShelfControls bookId={book.id} item={shelfItem} onChange={setShelfItem} />
           </div>
           {(shelfItem?.status === 'reading' || progress) && (
             <div className="border-t border-stone-100 pt-3">
-              <h2 className="label">Reading progress</h2>
+              <h2 className="label">{t('book.progress')}</h2>
               <ProgressEditor bookId={book.id} pageCount={book.page_count} progress={progress} onChange={setProgress} compact />
             </div>
           )}
@@ -143,22 +145,22 @@ export function BookPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">Reviews</h2>
+        <h2 className="text-xl font-bold">{t('book.reviews')}</h2>
         {(!myReview || editingReview) && (
           <form onSubmit={submitReview} className="card space-y-3">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-medium">{myReview ? 'Update your rating' : 'Your rating'}</span>
+              <span className="text-sm font-medium">{myReview ? t('book.updateRating') : t('book.yourRating')}</span>
               <StarRating value={rating} onChange={setRating} />
             </div>
-            <textarea className="input" rows={3} placeholder="Write a review (optional)" value={reviewText} onChange={(e) => setReviewText(e.target.value)} maxLength={5000} />
+            <textarea className="input" rows={3} placeholder={t('book.reviewPlaceholder')} value={reviewText} onChange={(e) => setReviewText(e.target.value)} maxLength={5000} />
             <div className="flex justify-end gap-2">
-              {myReview && <button type="button" className="btn-secondary" onClick={() => setEditingReview(false)}>Cancel</button>}
-              <button type="submit" className="btn-primary" disabled={busy || rating < 1}>{myReview ? 'Save review' : 'Post review'}</button>
+              {myReview && <button type="button" className="btn-secondary" onClick={() => setEditingReview(false)}>{t('common.cancel')}</button>}
+              <button type="submit" className="btn-primary" disabled={busy || rating < 1}>{myReview ? t('book.saveReview') : t('book.postReview')}</button>
             </div>
           </form>
         )}
         {reviews === null ? <Spinner /> : reviews.length === 0 ? (
-          <p className="text-sm text-stone-500">Be the first to review this book.</p>
+          <p className="text-sm text-stone-500">{t('book.firstReview')}</p>
         ) : (
           <div className="space-y-3">
             {reviews.map((r) => (
@@ -175,9 +177,9 @@ export function BookPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">Posts about this book</h2>
+        <h2 className="text-xl font-bold">{t('book.posts')}</h2>
         {posts === null ? <Spinner /> : posts.posts.length === 0 ? (
-          <p className="text-sm text-stone-500">No posts yet. <Link to="/" className="text-amber-800 underline">Write one on the home feed</Link>.</p>
+          <p className="text-sm text-stone-500">{t('book.noPosts')} <Link to="/" className="text-amber-800 underline">{t('book.writeOne')}</Link>.</p>
         ) : (
           <div className="space-y-4">
             {posts.posts.map((p) => (

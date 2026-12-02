@@ -8,6 +8,7 @@ import { Avatar } from '../components/Avatar'
 import { BookPicker } from '../components/BookPicker'
 import { Spinner } from '../components/Spinner'
 import { colorFromImage, colorFromString, isValidHex } from '../lib/theme'
+import { useT } from '../i18n'
 
 type BookLite = Pick<Book, 'id' | 'title' | 'author' | 'cover_url'>
 const USERNAME_RE = /^[a-z0-9_]{3,30}$/
@@ -15,6 +16,7 @@ const USERNAME_RE = /^[a-z0-9_]{3,30}$/
 /** US-02 (profile editing, avatar upload) and US-11 (book-themed profile settings). */
 export function EditProfilePage() {
   const { user, profile, refreshProfile } = useAuth()
+  const { t } = useT()
   const navigate = useNavigate()
   const [displayName, setDisplayName] = useState('')
   const [username, setUsername] = useState('')
@@ -52,7 +54,7 @@ export function EditProfilePage() {
   async function onAvatarChange(file: File | undefined) {
     if (!file) return
     setError(null)
-    if (file.size > 2 * 1024 * 1024) { setError('Avatar must be under 2 MB.'); return }
+    if (file.size > 2 * 1024 * 1024) { setError(t('editProfile.avatarTooBig')); return }
     setUploading(true)
     const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
     const path = `${user!.id}/${Date.now()}.${ext}`
@@ -75,7 +77,7 @@ export function EditProfilePage() {
     setSaved(false)
     const uname = username.trim().toLowerCase()
     if (!USERNAME_RE.test(uname)) {
-      setError('Username must be 3-30 characters: lowercase letters, digits or underscore.')
+      setError(t('signup.usernameRule'))
       return
     }
     setSaving(true)
@@ -119,7 +121,7 @@ export function EditProfilePage() {
       .eq('id', user!.id)
     setSaving(false)
     if (updErr) {
-      setError(updErr.code === '23505' ? 'This username is already taken.' : updErr.message)
+      setError(updErr.code === '23505' ? t('signup.usernameTaken') : updErr.message)
       return
     }
     await refreshProfile()
@@ -129,65 +131,65 @@ export function EditProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-2xl font-bold">Edit profile</h1>
+      <h1 className="mb-4 text-2xl font-bold">{t('editProfile.title')}</h1>
       <form onSubmit={onSubmit} className="card space-y-5">
         {error && <Alert kind="error">{error}</Alert>}
-        {saved && <Alert kind="success">Profile saved.</Alert>}
+        {saved && <Alert kind="success">{t('editProfile.saved')}</Alert>}
 
         <div className="flex items-center gap-4">
           <Avatar url={avatarUrl} name={displayName || username} size={72} />
           <div>
             <label className="btn-secondary cursor-pointer">
-              {uploading ? 'Uploading…' : 'Upload avatar'}
+              {uploading ? t('editProfile.uploading') : t('editProfile.upload')}
               <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => onAvatarChange(e.target.files?.[0])} disabled={uploading} />
             </label>
             {avatarUrl && (
-              <button type="button" className="ml-2 text-sm text-stone-500 hover:text-red-700" onClick={() => setAvatarUrl(null)}>Remove</button>
+              <button type="button" className="ml-2 text-sm text-stone-500 hover:text-red-700" onClick={() => setAvatarUrl(null)}>{t('common.remove')}</button>
             )}
-            <p className="mt-1 text-xs text-stone-500">PNG, JPG, WEBP or GIF up to 2 MB.</p>
+            <p className="mt-1 text-xs text-stone-500">{t('editProfile.avatarHint')}</p>
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="displayName">Display name</label>
+            <label className="label" htmlFor="displayName">{t('auth.displayName')}</label>
             <input id="displayName" className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={80} />
           </div>
           <div>
-            <label className="label" htmlFor="username">Username</label>
+            <label className="label" htmlFor="username">{t('auth.username')}</label>
             <input id="username" className="input" value={username} onChange={(e) => setUsername(e.target.value)} required />
           </div>
         </div>
         <div>
-          <label className="label" htmlFor="bio">Bio</label>
+          <label className="label" htmlFor="bio">{t('editProfile.bio')}</label>
           <textarea id="bio" className="input" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} maxLength={500} />
         </div>
 
         <fieldset className="space-y-3 rounded-lg border border-stone-200 p-4">
-          <legend className="px-1 text-sm font-semibold">Current book &amp; profile theme</legend>
-          <p className="text-xs text-stone-500">Pick a book from your shelf. Your profile takes on its colours when "show current book" is on.</p>
-          <BookPicker value={currentBook} onChange={(b) => { setCurrentBook(b); if (!b) setThemeColor('') }} shelfOf={user.id} placeholder="Search your shelf…" />
+          <legend className="px-1 text-sm font-semibold">{t('editProfile.themeLegend')}</legend>
+          <p className="text-xs text-stone-500">{t('editProfile.themeHint')}</p>
+          <BookPicker value={currentBook} onChange={(b) => { setCurrentBook(b); if (!b) setThemeColor('') }} shelfOf={user.id} placeholder={t('editProfile.searchShelf')} />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={showCurrentBook} onChange={(e) => setShowCurrentBook(e.target.checked)} />
-            Show current book and theme on my profile
+            {t('editProfile.showCurrent')}
           </label>
           {currentBook && (
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <label className="flex items-center gap-2">
-                Accent colour
+                {t('editProfile.accent')}
                 <input type="color" value={isValidHex(themeColor) ? themeColor : '#b45309'} onChange={(e) => setThemeColor(e.target.value)} />
               </label>
-              <button type="button" className="btn-secondary px-2 py-1 text-xs" onClick={pickCoverColor}>Use cover colour</button>
+              <button type="button" className="btn-secondary px-2 py-1 text-xs" onClick={pickCoverColor}>{t('editProfile.useCover')}</button>
               {themeColor && (
-                <button type="button" className="text-xs text-stone-500 hover:text-red-700" onClick={() => setThemeColor('')}>Reset to automatic</button>
+                <button type="button" className="text-xs text-stone-500 hover:text-red-700" onClick={() => setThemeColor('')}>{t('editProfile.resetAuto')}</button>
               )}
             </div>
           )}
         </fieldset>
 
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>Cancel</button>
-          <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+          <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>{t('common.cancel')}</button>
+          <button type="submit" className="btn-primary" disabled={saving}>{saving ? t('common.saving') : t('common.save')}</button>
         </div>
       </form>
     </div>

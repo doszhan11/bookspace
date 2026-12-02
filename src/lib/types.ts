@@ -180,6 +180,8 @@ export interface ClubMessage {
   author?: Pick<Profile, 'id' | 'username' | 'display_name' | 'avatar_url'>
 }
 
+export const SHELF_STATUSES: ShelfStatus[] = ['want_to_read', 'reading', 'read']
+
 export const SHELF_LABELS: Record<ShelfStatus, string> = {
   want_to_read: 'Want to Read',
   reading: 'Reading',

@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import type { Book, BookshelfItem, Post, Profile, ProfileTheme, ReadingProgress, Review, ShelfStatus } from '../lib/types'
-import { SHELF_LABELS } from '../lib/types'
-import { displayName, formatDate } from '../lib/format'
+import type { Book, BookshelfItem, Post, Profile, ProfileTheme, ReadingProgress, Review } from '../lib/types'
+import { SHELF_STATUSES } from '../lib/types'
+import { displayName, useFormat } from '../lib/format'
+import { useT } from '../i18n'
 import { fetchPosts } from '../lib/posts'
 import {
   acceptFriendRequest, blockUser, friendState, getFriendship, rejectFriendRequest,
@@ -25,6 +26,8 @@ type Tab = 'posts' | 'shelf' | 'reviews'
 export function ProfilePage() {
   const { username } = useParams()
   const { user } = useAuth()
+  const { t } = useT()
+  const { date } = useFormat()
   const navigate = useNavigate()
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined)
   const [currentBook, setCurrentBook] = useState<Book | null>(null)
@@ -125,8 +128,8 @@ export function ProfilePage() {
   if (profile === null) {
     return (
       <div className="py-20 text-center">
-        <h1 className="text-xl font-bold">User not found</h1>
-        <Link to="/friends" className="btn-secondary mt-4">Find people</Link>
+        <h1 className="text-xl font-bold">{t('profile.notFound')}</h1>
+        <Link to="/friends" className="btn-secondary mt-4">{t('profile.findPeople')}</Link>
       </div>
     )
   }
@@ -134,7 +137,7 @@ export function ProfilePage() {
   async function act(fn: () => Promise<{ error: unknown }>) {
     setError(null)
     const { error } = await fn()
-    if (error) { setError((error as { message?: string }).message ?? 'Action failed'); return }
+    if (error) { setError((error as { message?: string }).message ?? t('friends.actionFailed')); return }
     await loadFriendship(profile!.id)
     // friend count may change
     const { count } = await supabase
@@ -167,35 +170,35 @@ export function ProfilePage() {
     if (!user || isMe) return null
     switch (friend.kind) {
       case 'none':
-        return <button type="button" className="btn-primary" onClick={() => act(() => sendFriendRequest(user.id, profile.id))}>Add friend</button>
+        return <button type="button" className="btn-primary" onClick={() => act(() => sendFriendRequest(user.id, profile.id))}>{t('profile.addFriend')}</button>
       case 'pending_out':
         return (
           <>
-            <span className="btn-secondary cursor-default">Request sent</span>
-            <button type="button" className="btn-secondary" onClick={() => act(() => removeFriendship(friend.row.id))}>Cancel</button>
+            <span className="btn-secondary cursor-default">{t('profile.requestSent')}</span>
+            <button type="button" className="btn-secondary" onClick={() => act(() => removeFriendship(friend.row.id))}>{t('common.cancel')}</button>
           </>
         )
       case 'pending_in':
       case 'rejected_in':
         return (
           <>
-            <button type="button" className="btn-primary" onClick={() => act(() => acceptFriendRequest(friend.row.id))}>Accept request</button>
+            <button type="button" className="btn-primary" onClick={() => act(() => acceptFriendRequest(friend.row.id))}>{t('profile.accept')}</button>
             {friend.kind === 'pending_in' && (
-              <button type="button" className="btn-secondary" onClick={() => act(() => rejectFriendRequest(friend.row.id))}>Reject</button>
+              <button type="button" className="btn-secondary" onClick={() => act(() => rejectFriendRequest(friend.row.id))}>{t('profile.reject')}</button>
             )}
           </>
         )
       case 'rejected_out':
-        return <button type="button" className="btn-secondary" onClick={() => act(() => resendFriendRequest(friend.row.id))}>Send request again</button>
+        return <button type="button" className="btn-secondary" onClick={() => act(() => resendFriendRequest(friend.row.id))}>{t('profile.resend')}</button>
       case 'friends':
         return (
           <>
-            <button type="button" className="btn-primary" onClick={openChat}>Message</button>
-            <button type="button" className="btn-secondary" onClick={() => act(() => removeFriendship(friend.row.id))}>Unfriend</button>
+            <button type="button" className="btn-primary" onClick={openChat}>{t('profile.message')}</button>
+            <button type="button" className="btn-secondary" onClick={() => act(() => removeFriendship(friend.row.id))}>{t('profile.unfriend')}</button>
           </>
         )
       case 'blocked_by_me':
-        return <button type="button" className="btn-secondary" onClick={() => act(() => removeFriendship(friend.row.id))}>Unblock</button>
+        return <button type="button" className="btn-secondary" onClick={() => act(() => removeFriendship(friend.row.id))}>{t('profile.unblock')}</button>
     }
   })()
 
@@ -210,14 +213,14 @@ export function ProfilePage() {
               <div className={themed ? 'opacity-90' : 'text-stone-500'}>@{profile.username}</div>
               {profile.bio && <p className="mt-2 max-w-xl whitespace-pre-wrap text-sm">{profile.bio}</p>}
               <div className={`mt-2 text-sm ${themed ? 'opacity-90' : 'text-stone-500'}`}>
-                {friendCount} friend{friendCount === 1 ? '' : 's'} · joined {formatDate(profile.created_at)}
+                {t('profile.friends', { n: friendCount })} · {t('profile.joined', { date: date(profile.created_at) })}
               </div>
             </div>
             {currentBook && (
               <Link to={`/books/${currentBook.id}`} className="flex items-center gap-3 rounded-lg bg-white/20 p-2 backdrop-blur hover:bg-white/30" style={!themed ? { background: '#f5f5f4' } : undefined}>
                 <BookCover url={currentBook.cover_url} title={currentBook.title} className="h-16 w-11" />
                 <div className="text-sm">
-                  <div className={themed ? 'opacity-80' : 'text-stone-500'}>Currently reading</div>
+                  <div className={themed ? 'opacity-80' : 'text-stone-500'}>{t('profile.currentlyReading')}</div>
                   <div className="font-semibold">{currentBook.title}</div>
                   <div className={themed ? 'opacity-80' : 'text-stone-500'}>{currentBook.author}</div>
                 </div>
@@ -228,15 +231,15 @@ export function ProfilePage() {
         <div className="flex flex-wrap items-center gap-2 border-t border-stone-200 px-6 py-3">
           {isMe ? (
             <>
-              <Link to="/profile/edit" className="btn-primary">Edit profile</Link>
-              <Link to="/settings" className="btn-secondary">Settings</Link>
+              <Link to="/profile/edit" className="btn-primary">{t('profile.edit')}</Link>
+              <Link to="/settings" className="btn-secondary">{t('profile.settings')}</Link>
             </>
           ) : (
             <>
               {friendButtons}
               {friend.kind !== 'blocked_by_me' && user && (
-                <button type="button" className="btn-danger" onClick={() => { if (confirm(`Block ${displayName(profile)}?`)) void act(() => blockUser(user.id, profile.id, 'row' in friend ? friend.row : null)) }}>
-                  Block
+                <button type="button" className="btn-danger" onClick={() => { if (confirm(t('profile.blockConfirm', { name: displayName(profile) }))) void act(() => blockUser(user.id, profile.id, 'row' in friend ? friend.row : null)) }}>
+                  {t('profile.block')}
                 </button>
               )}
               <ReportButton target={{ type: 'user', reportedUserId: profile.id }} className="ml-auto" />
@@ -248,21 +251,21 @@ export function ProfilePage() {
       {error && <Alert kind="error">{error}</Alert>}
 
       <nav className="flex gap-1 border-b border-stone-200">
-        {(['posts', 'shelf', 'reviews'] as Tab[]).map((t) => (
+        {(['posts', 'shelf', 'reviews'] as Tab[]).map((tb) => (
           <button
-            key={t}
+            key={tb}
             type="button"
-            onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm font-medium capitalize ${tab === t ? 'border-b-2 border-amber-700 text-amber-900' : 'text-stone-500 hover:text-stone-800'}`}
+            onClick={() => setTab(tb)}
+            className={`px-4 py-2 text-sm font-medium ${tab === tb ? 'border-b-2 border-amber-700 text-amber-900' : 'text-stone-500 hover:text-stone-800'}`}
           >
-            {t === 'shelf' ? 'Bookshelf' : t}
+            {t(`profile.tab.${tb}`)}
           </button>
         ))}
       </nav>
 
       {tab === 'posts' && (
         posts === null ? <Spinner /> : posts.posts.length === 0 ? (
-          <p className="py-8 text-center text-stone-500">No posts to show.</p>
+          <p className="py-8 text-center text-stone-500">{t('profile.noPosts')}</p>
         ) : (
           <div className="space-y-4">
             {posts.posts.map((p) => (
@@ -274,15 +277,15 @@ export function ProfilePage() {
 
       {tab === 'shelf' && (
         shelf === null ? <Spinner /> : shelf.length === 0 ? (
-          <p className="py-8 text-center text-stone-500">{isMe ? 'Your shelf is empty. Add books from Search.' : 'Nothing to show (empty or private shelf).'}</p>
+          <p className="py-8 text-center text-stone-500">{isMe ? t('profile.shelfEmptyMine') : t('profile.shelfEmpty')}</p>
         ) : (
           <div className="space-y-6">
-            {(['reading', 'want_to_read', 'read'] as ShelfStatus[]).map((status) => {
+            {SHELF_STATUSES.map((status) => {
               const items = shelf.filter((i) => i.status === status)
               if (items.length === 0) return null
               return (
                 <section key={status}>
-                  <h2 className="mb-2 font-semibold">{SHELF_LABELS[status]} <span className="text-stone-400">({items.length})</span></h2>
+                  <h2 className="mb-2 font-semibold">{t(`shelf.${status}`)} <span className="text-stone-400">({items.length})</span></h2>
                   <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                     {items.map((i) => {
                       const pr = progress[i.book_id]
@@ -311,7 +314,7 @@ export function ProfilePage() {
 
       {tab === 'reviews' && (
         reviews === null ? <Spinner /> : reviews.length === 0 ? (
-          <p className="py-8 text-center text-stone-500">No reviews yet.</p>
+          <p className="py-8 text-center text-stone-500">{t('profile.noReviews')}</p>
         ) : (
           <ul className="space-y-3">
             {reviews.map((r) => (
@@ -319,7 +322,7 @@ export function ProfilePage() {
                 {r.book && <Link to={`/books/${r.book.id}`}><BookCover url={r.book.cover_url} title={r.book.title} className="h-20 w-14" /></Link>}
                 <div className="min-w-0 flex-1">
                   {r.book && <Link to={`/books/${r.book.id}`} className="font-semibold hover:underline">{r.book.title}</Link>}
-                  <div><StarRating value={r.rating} size="sm" /> <span className="text-xs text-stone-500">{formatDate(r.created_at)}</span></div>
+                  <div><StarRating value={r.rating} size="sm" /> <span className="text-xs text-stone-500">{date(r.created_at)}</span></div>
                   {r.review_text && <p className="mt-1 whitespace-pre-wrap text-sm">{r.review_text}</p>}
                 </div>
               </li>
