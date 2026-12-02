@@ -1,85 +1,63 @@
-# BookSpace QA Test Plan
+# BookSpace - Test Plan (QA)
 
-Author: Mustafa Bekadil (QA)
-Version: 1.0
-Date: 02.12.2026
+Author: Mustafa Bekadil (QA). Version 1.0, 02.12.2026.
+Based on: TSIS 5 (Project Charter, objective 4 and section 2.8), TSIS 6-7 (user stories, Given / When / Then scenarios).
 
-Based on TSIS 5 (Charter, Goal 4, Section 2.8) and TSIS 6-7 (User Stories).
+## 1. Objective
 
-## 1. Goal
+Verify that all Must features (US-01 - US-10) work as described in the user stories, that access rules are enforced, and that there are no critical defects before the final demonstration (Charter, objective 4).
 
-The goal of testing is to make sure that all Must features work according to the user stories. I also need to check access permissions and make sure there are no critical bugs before the final demonstration.
+## 2. In scope
 
-## 2. Scope
+US-01 registration and login, US-02 profile, US-03 book search and book page, US-04 bookshelf, US-05 reading progress, US-06 friends, US-07 posts, US-08 likes and comments, US-09 reviews and ratings, US-10 private messages.
+Also: access rules (owner / friend / other) and language switching (kk / ru / en).
 
-Testing covers registration, login, user profile, book search, book details, bookshelf, reading progress, friends, posts, likes, comments, reviews, ratings and private messages (US-01 to US-10).
-
-I will also check access permissions for different users, mobile layout at 375 px and language switching between Kazakh, Russian and English.
-
-Profile themes and book clubs (US-11 and US-12) will be tested if there is enough time.
+Should features (US-11 book-themed profile, US-12 book clubs) get only a quick check if time allows.
 
 ## 3. Out of scope
 
-Native mobile applications, AI recommendations, analytics, load testing, security testing and marketplace are not included in this test plan. Real-time chat is also excluded because it is not part of our MVP.
+Mobile and tablet layout checks (not performed in this run), native mobile apps, AI recommendations, analytics, load and security testing, real-time chat (not in the MVP by the grooming decision), marketplace (R2).
 
-## 4. Testing approach
+## 4. Types of testing
 
-Functional testing will be done using the test cases from TEST_CASES.md. It includes positive, negative and boundary cases.
+- Functional: test cases from TEST_CASES.md (happy path, edge cases, negative cases).
+- Access checks: three accounts - alice (owner), bob (friend), dave (other). This mitigates the "Authentication and access errors" risk from the Charter (owners: Bekadil + Doszhan).
+- Cross-browser: Chrome (main), Firefox, Safari / Edge if available.
+- Regression: after each fixed bug, repeat the related test cases.
 
-For access testing, I will use three accounts: alice as the owner, bob as a friend and dave as another user. This is related to the authentication and access risk mentioned in our Charter.
+## 5. Environment and test data
 
-Chrome will be the main browser for testing. I will also check Firefox, Edge or Safari if available.
+- Run: locally with `npm run dev` (http://localhost:5173) or via a Vercel link if Doszhan deploys the site. Running locally requires a `.env.local` file with the Supabase keys, which come from Doszhan.
+- Test accounts (seed), password for all: `Password123!`:
+  - alice@bookspace.test - friends with bob and carol
+  - bob@bookspace.test - friend of alice
+  - carol@bookspace.test - friend of alice
+  - dave@bookspace.test - no friends ("other user")
+- For registration checks, use new emails such as `qa.test+01@gmail.com`.
+- Use two browsers, or a normal window plus an incognito window, to be logged in as two users at the same time.
 
-Mobile and tablet layouts will be checked at 375 px and 768 px using browser DevTools. After each bug fix, I will repeat the related test cases.
+## 6. Defect handling
 
-## 5. Test environment
+- Each bug is a separate GitHub Issue using the `bug_report.md` template (steps, expected and actual result, screenshot, environment).
+- Labels: `bug` plus a priority: `critical` / `major` / `minor`.
+- Critical: the main flow (register -> search -> add to shelf) cannot be completed, private data is exposed, or data is lost.
+- Major: a Must feature does not work in one of its scenarios. Minor: cosmetic issues, texts, translations.
+- After a fix, Doszhan closes the Issue, QA re-tests it and leaves a "Verified" comment.
 
-deployed it here https://bookspace-juz-41.vercel.app/login
+## 7. Entry and exit criteria
 
-Test accounts:
-
-alice@bookspace.test
-
-bob@bookspace.test
-
-carol@bookspace.test
-
-dave@bookspace.test
-
-Alice is friends with Bob and Carol. Dave has no friends. All test accounts use the same test password.
-
-For registration testing, I will use new email addresses. To test interactions between users, I will use two browsers or an incognito window.
-
-## 6. Bug reporting
-
-Each bug will be reported as a separate GitHub Issue using the bug_report.md template. The report will include reproduction steps, expected result, actual result, screenshot and testing environment.
-
-Critical bugs are problems that block the main user flow, cause data loss or expose private information.
-
-Major bugs are problems where a Must feature does not work in a certain scenario.
-
-Minor bugs are mostly related to design, text and translations.
-
-After Doszhan fixes a bug, I will test it again and leave a Verified comment if the problem is solved.
-
-## 7. Testing criteria
-
-Testing starts when the feature works locally or is deployed and the developer closes the related Issue.
-
-Testing is considered completed when all Must features are tested, there are no open critical bugs and all major bugs are fixed or accepted by our PM, Aliya.
+Entry: the feature is deployed or runs locally, and the developer has closed the related Issue.
+Exit: all test cases for Must features are executed, there are 0 open critical bugs, and major bugs are either fixed or agreed with the PM (Aliya).
 
 ## 8. Schedule
 
-Sprint 1 (12-25 October): US-01, US-02 and access testing.
+| Period | QA work |
+| --- | --- |
+| Sprint 1 (12-25 Oct) | Test cases for US-01, US-02; access check with two accounts |
+| Sprint 2 (26 Oct - 8 Nov) | Test cases for US-03, US-04, US-05, US-09 |
+| Sprint 3 (9-22 Nov) | Test cases for US-06, US-07, US-08 |
+| Sprint 4 (end of semester) | US-10, full regression, bug reports, help with the usability test (3 users) |
 
-Sprint 2 (26 October - 8 November): US-03, US-04, US-05 and US-09.
+## 9. Reporting
 
-Sprint 3 (9-22 November): US-06, US-07 and US-08.
-
-Sprint 4 (end of semester): US-10, regression testing, bug reporting and usability testing with three participants.
-
-## 9. Test results
-
-All results will be recorded in TEST_CASES.md as Pass, Fail or Blocked.
-
-The final report will be added to docs/TEST_REPORT.md with the testing date, environment, results and links to GitHub Issues.
+Results are recorded in TEST_CASES.md (Result column: Pass / Fail / Blocked) and in the final `docs/TEST_REPORT.md` with the date, environment and links to Issues.
