@@ -31,15 +31,15 @@ export function Layout() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold text-amber-800">
+          <Link to="/" className="flex shrink-0 items-center gap-2 text-lg font-bold text-amber-800">
             <img src="/favicon.svg" alt="" className="h-7 w-7" />
-            BookSpace
+            <span className="hidden lg:inline">BookSpace</span>
           </Link>
           <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="Main">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.to === '/'} className={linkClass}>
                 <Icon d={n.icon} />
-                {n.label}
+                <span className="hidden lg:inline">{n.label}</span>
               </NavLink>
             ))}
           </nav>
