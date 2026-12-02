@@ -319,4 +319,6 @@ export const kk: Record<TranslationKey, string> = {
   'reader.lang.ru': 'Орысша',
   'reader.lang.en': 'Ағылшынша',
 
+  'reader.noteOptional': 'Ойыңыз (міндетті емес). Дәйексөз кітапта бәрібір белгіленіп тұрады.',
+  'reader.saveHighlight': 'Белгілеуді сақтау',
 }

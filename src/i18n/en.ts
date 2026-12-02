@@ -336,6 +336,8 @@ export const en = {
   'reader.lang.ru': 'Russian',
   'reader.lang.en': 'English',
 
+  'reader.noteOptional': 'Your thought (optional). The quote is highlighted in the book either way.',
+  'reader.saveHighlight': 'Save highlight',
 } as const
 
 export type TranslationKey = keyof typeof en

@@ -319,4 +319,6 @@ export const ru: Record<TranslationKey, string> = {
   'reader.lang.ru': 'Русский',
   'reader.lang.en': 'Английский',
 
+  'reader.noteOptional': 'Ваша мысль (необязательно). Цитата в любом случае будет выделена в книге.',
+  'reader.saveHighlight': 'Сохранить выделение',
 }

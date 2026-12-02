@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type JSX, type TouchEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -45,6 +45,12 @@ const NOTE_STYLE: Record<NoteColor, string> = {
   blue: 'border-sky-300 bg-sky-50',
   pink: 'border-pink-300 bg-pink-50',
 }
+const MARK: Record<NoteColor, string> = {
+  amber: 'rgba(251, 191, 36, 0.45)',
+  green: 'rgba(74, 222, 128, 0.45)',
+  blue: 'rgba(56, 189, 248, 0.45)',
+  pink: 'rgba(244, 114, 182, 0.45)',
+}
 const DOT: Record<NoteColor, string> = { amber: 'bg-amber-400', green: 'bg-green-400', blue: 'bg-sky-400', pink: 'bg-pink-400' }
 
 function loadPrefs(): Prefs {
@@ -84,6 +90,7 @@ export function ReaderPage() {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [markedRead, setMarkedRead] = useState(false)
+  const [focusNote, setFocusNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const progressRef = useRef<ReadingProgress | null>(null)
@@ -91,6 +98,7 @@ export function ReaderPage() {
   const cache = useRef(new Map<number, BookPage>())
   const saveTimer = useRef<number | null>(null)
   const touchX = useRef<number | null>(null)
+  const mainRef = useRef<HTMLElement>(null)
   const total = book?.text_pages ?? 0
 
   // ---- initial load -------------------------------------------------------
@@ -196,6 +204,13 @@ export function ReaderPage() {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
   }, [prefs])
 
+  // a click on a highlight opens the panel and scrolls to its note
+  useEffect(() => {
+    if (panel === 'notes' && focusNote) {
+      document.getElementById(`note-${focusNote}`)?.scrollIntoView({ block: 'center' })
+    }
+  }, [panel, focusNote])
+
   const go = useCallback((p: number) => {
     if (total === 0) return
     setPage(Math.min(Math.max(p, 1), total))
@@ -218,6 +233,19 @@ export function ReaderPage() {
     const s = window.getSelection()?.toString().trim() ?? ''
     setSelection(s.slice(0, 2000))
   }
+
+  // keyboard (shift + arrows) and drag-extended selections never fire mouseup on the text,
+  // so the current selection inside the page is tracked here as well
+  useEffect(() => {
+    const onChange = () => {
+      const sel = window.getSelection()
+      const text = sel?.toString().trim() ?? ''
+      if (!text || !sel?.anchorNode || !mainRef.current?.contains(sel.anchorNode)) return
+      setSelection(text.slice(0, 2000))
+    }
+    document.addEventListener('selectionchange', onChange)
+    return () => document.removeEventListener('selectionchange', onChange)
+  }, [])
   function onTouchStart(e: TouchEvent) { touchX.current = e.touches[0]?.clientX ?? null }
   function onTouchEnd(e: TouchEvent) {
     captureSelection()
@@ -239,7 +267,7 @@ export function ReaderPage() {
     setPanel('notes')
   }
   async function saveNote() {
-    if (!user || !book || !draft || !draft.content.trim()) return
+    if (!user || !book || !draft || (!draft.content.trim() && !draft.quote)) return
     setBusy(true)
     setError(null)
     const res = draft.editingId
@@ -307,6 +335,10 @@ export function ReaderPage() {
   const paragraphs = row ? row.content.split('\n\n') : []
   const bookmarked = bookmarks.some((b) => b.page_number === page)
   const pageNotes = notes.filter((n) => n.page_number === page)
+  const marks: Mark[] = pageNotes
+    .filter((n) => n.quote)
+    .flatMap((n) => n.quote!.split(/\n+/).map((seg) => seg.trim()).filter((seg) => seg.length >= 3).map((segment) => ({ segment, color: n.color, id: n.id })))
+  const openNote = (id: string) => { setFocusNote(id); setPanel('notes') }
   const pct = Math.round((page / total) * 100)
   const iconBtn = `rounded-lg p-2 transition hover:bg-black/5 ${prefs.theme === 'dark' ? 'hover:bg-white/10' : ''}`
   const navBtn = `rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${th.btn}`
@@ -339,6 +371,7 @@ export function ReaderPage() {
       </header>
 
       <main
+        ref={mainRef}
         className="mx-auto max-w-3xl px-5 pt-20 pb-32 sm:px-10"
         onMouseUp={captureSelection}
         onTouchStart={onTouchStart}
@@ -354,16 +387,16 @@ export function ReaderPage() {
               row.heading && i === 0 && p === row.heading ? (
                 <h2 key={i} className="mt-6 mb-8 text-center text-[1.3em] font-bold tracking-wide">{p}</h2>
               ) : (
-                <p key={i} className={`mb-4 whitespace-pre-line ${p.includes('\n') ? 'pl-6' : 'text-justify indent-6'}`}>{p}</p>
+                <p key={i} className={`mb-4 whitespace-pre-line ${p.includes('\n') ? 'pl-6' : 'text-justify indent-6'}`}>{renderHighlighted(p, marks, openNote)}</p>
               ),
             )}
             {pageNotes.length > 0 && (
               <div className="mt-10 space-y-2 border-t border-current/10 pt-4 text-[0.8em] leading-snug">
                 {pageNotes.map((n) => (
-                  <div key={n.id} className={`rounded-lg border px-3 py-2 text-stone-800 ${NOTE_STYLE[n.color]}`}>
-                    {n.quote && <div className="mb-1 italic opacity-70">«{n.quote}»</div>}
-                    <div>{n.content}</div>
-                  </div>
+                  <button type="button" key={n.id} onClick={() => openNote(n.id)} className={`block w-full rounded-lg border px-3 py-2 text-left text-stone-800 ${NOTE_STYLE[n.color]}`}>
+                    {n.quote && <div className={`italic opacity-70 ${n.content ? 'mb-1' : ''}`}>«{n.quote}»</div>}
+                    {n.content && <div>{n.content}</div>}
+                  </button>
                 ))}
               </div>
             )}
@@ -503,7 +536,7 @@ export function ReaderPage() {
                         rows={4}
                         autoFocus
                         maxLength={5000}
-                        placeholder={t('reader.notePlaceholder')}
+                        placeholder={draft.quote ? t('reader.noteOptional') : t('reader.notePlaceholder')}
                         value={draft.content}
                         onChange={(e) => setDraft({ ...draft, content: e.target.value })}
                       />
@@ -521,7 +554,7 @@ export function ReaderPage() {
                         ))}
                         <div className="ml-auto flex gap-2">
                           <button type="button" className={navBtn} onClick={() => setDraft(null)}>{t('common.cancel')}</button>
-                          <button type="submit" className="btn-primary" disabled={busy || !draft.content.trim()}>{t('reader.saveNote')}</button>
+                          <button type="submit" className="btn-primary" disabled={busy || (!draft.content.trim() && !draft.quote)}>{draft.quote && !draft.content.trim() ? t('reader.saveHighlight') : t('reader.saveNote')}</button>
                         </div>
                       </div>
                     </form>
@@ -535,7 +568,7 @@ export function ReaderPage() {
                   ) : (
                     <ul className="space-y-2">
                       {notes.map((n) => (
-                        <li key={n.id} className={`rounded-xl border p-3 text-stone-800 ${NOTE_STYLE[n.color]}`}>
+                        <li key={n.id} id={`note-${n.id}`} className={`rounded-xl border p-3 text-stone-800 ${NOTE_STYLE[n.color]} ${focusNote === n.id ? 'ring-2 ring-amber-500' : ''}`}>
                           <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
                             <button type="button" className="font-semibold text-amber-800 hover:underline" onClick={() => { go(n.page_number); setPanel(null) }}>
                               {t('reader.page', { n: n.page_number })}
@@ -546,7 +579,7 @@ export function ReaderPage() {
                             </div>
                           </div>
                           {n.quote && <p className="mt-1 text-xs italic text-stone-600">«{n.quote}»</p>}
-                          <p className="mt-1 whitespace-pre-line">{n.content}</p>
+                          {n.content && <p className="mt-1 whitespace-pre-line">{n.content}</p>}
                         </li>
                       ))}
                     </ul>
@@ -588,6 +621,39 @@ export function ReaderPage() {
       )}
     </div>
   )
+}
+
+interface Mark { segment: string; color: NoteColor; id: string }
+
+/** Wraps every quoted passage of the page in a coloured <mark>, like a highlighter in a paper book. */
+function renderHighlighted(text: string, marks: Mark[], onClick: (id: string) => void) {
+  if (marks.length === 0) return text
+  const hits: { start: number; end: number; color: NoteColor; id: string }[] = []
+  for (const m of marks) {
+    const start = text.indexOf(m.segment)
+    if (start >= 0) hits.push({ start, end: start + m.segment.length, color: m.color, id: m.id })
+  }
+  if (hits.length === 0) return text
+  hits.sort((a, b) => a.start - b.start)
+  const nodes: (string | JSX.Element)[] = []
+  let pos = 0
+  for (const h of hits) {
+    if (h.start < pos) continue   // overlapping quotes: the first one wins
+    if (h.start > pos) nodes.push(text.slice(pos, h.start))
+    nodes.push(
+      <mark
+        key={`${h.id}-${h.start}`}
+        style={{ backgroundColor: MARK[h.color], color: 'inherit' }}
+        className="cursor-pointer rounded-sm px-0.5"
+        onClick={() => onClick(h.id)}
+      >
+        {text.slice(h.start, h.end)}
+      </mark>,
+    )
+    pos = h.end
+  }
+  if (pos < text.length) nodes.push(text.slice(pos))
+  return nodes
 }
 
 function Svg({ d, fill = false }: { d: string; fill?: boolean }) {
