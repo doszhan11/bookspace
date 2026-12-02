@@ -1,69 +1,69 @@
-# BookSpace - verification report
+# BookSpace - отчёт о проверке
 
-Date: 2026-12-02. Environment: Supabase project `bookspace` (eu-central-1) with `seed.sql`, local Vite dev server, Chromium.
+Дата: 02.12.2026. Окружение: проект Supabase `bookspace` (eu-central-1) с `seed.sql`, локальный dev-сервер Vite, Chromium.
 
-## Build
+## Сборка
 
-`npm run build` - TypeScript type-check and Vite production build pass with no errors.
+`npm run build` - проверка типов TypeScript и production-сборка Vite проходят без ошибок.
 
-## RLS scenarios (`supabase/tests/rls_scenarios.sql`)
+## Сценарии RLS (`supabase/tests/rls_scenarios.sql`)
 
-Impersonated users: alice (owner), bob (friend of alice), carol (friend of alice), dave (stranger).
+Пользователи: alice (владелец), bob (друг alice), carol (друг alice), dave (посторонний).
 
-| # | Scenario | Expected | Actual | Result |
+| # | Сценарий | Ожидание | Результат | Итог |
 | --- | --- | --- | --- | --- |
-| 1 | posts: friend sees alice public + friends-only | 2 | 2 | pass |
-| 2 | posts: stranger sees only public | 1 | 1 | pass |
-| 3 | posts: stranger cannot see carol's private post | 0 | 0 | pass |
-| 4 | posts: owner sees own private post | 1 | 1 | pass |
-| 5 | progress: friend sees public + friends-only | 2 | 2 | pass |
-| 6 | progress: stranger sees only public | 1 | 1 | pass |
-| 7 | progress: stranger cannot see bob's private progress | 0 | 0 | pass |
-| 8 | shelf: friend sees friends-only shelf | 2 | 2 | pass |
-| 9 | shelf: stranger cannot see friends-only shelf | 0 | 0 | pass |
-| 10 | shelf: nobody sees a private shelf | 0 | 0 | pass |
-| 11 | shelf: owner sees own private shelf | 1 | 1 | pass |
-| 12 | profiles: stranger cannot update alice | 0 rows | 0 rows | pass |
-| 13 | shelf: stranger cannot delete alice's items | 0 rows | 0 rows | pass |
-| 14 | books: client cannot update | 0 rows | 0 rows | pass |
-| 15 | chat: member reads messages | 3 | 3 | pass |
-| 16 | chat: non-member sees nothing | 0 | 0 | pass |
-| 17 | chat: non-member cannot write | denied | denied | pass |
-| 18 | chat: stranger cannot open a dialog | denied | denied | pass |
-| 19 | chat: friend can open a dialog | allowed | allowed | pass |
-| 20 | clubs: non-member sees only the public club | 1 | 1 | pass |
-| 21 | clubs: member sees the private club too | 2 | 2 | pass |
-| 22 | clubs: non-member cannot post | denied | denied | pass |
-| 23 | clubs: cannot self-join a private club | denied | denied | pass |
-| 24 | clubs: non-member cannot rename | 0 rows | 0 rows | pass |
-| 25 | clubs: mod can edit | 1 row | 1 row | pass |
-| 26 | friends: requester cannot accept own request | denied | denied | pass |
-| 27 | friends: cannot friend yourself | denied | denied | pass |
-| 28 | reports: reporter sees own report | 1 | 1 | pass |
-| 29 | reports: reported user sees nothing | 0 | 0 | pass |
-| 30 | reviews: second review for the same book rejected | denied | denied | pass |
-| 31 | likes: counter increments | 3 | 3 | pass |
-| 32 | likes: counter decrements | 2 | 2 | pass |
-| 33 | chat: recipient sets read_at, content stays frozen | unchanged | unchanged | pass |
+| 1 | посты: друг видит публичный и «только друзья» посты alice | 2 | 2 | pass |
+| 2 | посты: посторонний видит только публичный | 1 | 1 | pass |
+| 3 | посты: посторонний не видит приватный пост carol | 0 | 0 | pass |
+| 4 | посты: владелец видит свой приватный пост | 1 | 1 | pass |
+| 5 | прогресс: друг видит public + friends | 2 | 2 | pass |
+| 6 | прогресс: посторонний видит только public | 1 | 1 | pass |
+| 7 | прогресс: посторонний не видит private у bob | 0 | 0 | pass |
+| 8 | полка: друг видит полку с видимостью friends | 2 | 2 | pass |
+| 9 | полка: посторонний не видит полку friends | 0 | 0 | pass |
+| 10 | полка: приватную полку не видит никто | 0 | 0 | pass |
+| 11 | полка: владелец видит свою приватную полку | 1 | 1 | pass |
+| 12 | профили: посторонний не может изменить alice | 0 строк | 0 строк | pass |
+| 13 | полка: посторонний не может удалить записи alice | 0 строк | 0 строк | pass |
+| 14 | книги: клиент не может изменять | 0 строк | 0 строк | pass |
+| 15 | чат: участник читает сообщения | 3 | 3 | pass |
+| 16 | чат: не-участник ничего не видит | 0 | 0 | pass |
+| 17 | чат: не-участник не может писать | отказ | отказ | pass |
+| 18 | чат: посторонний не может открыть диалог | отказ | отказ | pass |
+| 19 | чат: друг может открыть диалог | разрешено | разрешено | pass |
+| 20 | клубы: не-участник видит только публичный клуб | 1 | 1 | pass |
+| 21 | клубы: участник видит и приватный клуб | 2 | 2 | pass |
+| 22 | клубы: не-участник не может писать | отказ | отказ | pass |
+| 23 | клубы: нельзя самому вступить в приватный клуб | отказ | отказ | pass |
+| 24 | клубы: не-участник не может переименовать | 0 строк | 0 строк | pass |
+| 25 | клубы: модератор может редактировать | 1 строка | 1 строка | pass |
+| 26 | друзья: отправитель не может принять свою заявку | отказ | отказ | pass |
+| 27 | друзья: нельзя добавить в друзья себя | отказ | отказ | pass |
+| 28 | жалобы: автор видит свою жалобу | 1 | 1 | pass |
+| 29 | жалобы: тот, на кого пожаловались, ничего не видит | 0 | 0 | pass |
+| 30 | рецензии: вторая рецензия на ту же книгу отклоняется | отказ | отказ | pass |
+| 31 | лайки: счётчик увеличивается | 3 | 3 | pass |
+| 32 | лайки: счётчик уменьшается | 2 | 2 | pass |
+| 33 | чат: получатель ставит read_at, текст не меняется | без изменений | без изменений | pass |
 
-33 / 33 passed.
+33 / 33 пройдено.
 
-## Acceptance scenarios (manual, browser)
+## Приёмочные сценарии (вручную, в браузере)
 
-| Story | Given / When / Then | Result |
+| Story | Given / When / Then | Итог |
 | --- | --- | --- |
-| US-01 | logged out, open `/bookshelf` -> redirected to `/login` | pass |
-| US-01 | log in as alice -> home feed with "Hello, Alice Reader" | pass |
-| US-01 | sign up with an existing email -> "Email is already registered." | pass |
-| US-03 | search "Abai" -> list with title, author, cover; missing covers show the default cover; Google Books 429 falls back to Open Library | pass |
-| US-04 / US-05 | 1984 on the Reading shelf, page 164 of 328 -> "164 / 328 (50%)" on book page and shelf | pass |
-| US-09 | 1984 has two reviews (5 and 4) -> average 4.5 shown on the book page | pass |
-| US-10 | alice opens chat with bob -> three seeded messages, own messages marked read | pass |
-| US-11 | alice has current book 1984 with a theme -> profile header uses the theme colour and shows "Currently reading" | pass |
-| US-12 | Classics Club page shows badge, 3 members with roles, discussion list; owner sees Make mod / Remove | pass |
-| Mobile | 375 px viewport: bottom navigation, cards stack vertically | pass |
+| US-01 | без входа открыть `/bookshelf` -> редирект на `/login` | pass |
+| US-01 | вход как alice -> лента с «Hello, Alice Reader» | pass |
+| US-01 | регистрация с уже занятым email -> «Email is already registered.» | pass |
+| US-03 | поиск «Abai» -> список с названием, автором и обложкой; без обложки показывается дефолтная; при 429 от Google Books срабатывает Open Library | pass |
+| US-04 / US-05 | 1984 на полке Reading, страница 164 из 328 -> «164 / 328 (50%)» на странице книги и на полке | pass |
+| US-09 | у 1984 две рецензии (5 и 4) -> средний рейтинг 4.5 на странице книги | pass |
+| US-10 | alice открывает чат с bob -> три сообщения из seed, свои отмечены как прочитанные | pass |
+| US-11 | у alice текущая книга 1984 с темой -> шапка профиля в цвете темы, блок «Currently reading» | pass |
+| US-12 | страница Classics Club: бейдж, 3 участника с ролями, список обсуждений; владелец видит Make mod / Remove | pass |
+| Mobile | ширина 375 px: нижняя навигация, карточки в один столбец | pass |
 
 ## Supabase advisors
 
-- Security: 2 warnings left, both intentional - `get_or_create_direct_conversation` is the one RPC signed-in users call, and leaked-password protection needs the Pro plan.
-- Performance: only "unused index" notices on a fresh database.
+- Security: остались 2 предупреждения, оба осознанные - `get_or_create_direct_conversation` это единственный RPC, который вызывают авторизованные пользователи, а защита от утёкших паролей требует тариф Pro.
+- Performance: только заметки «unused index» на свежей базе.

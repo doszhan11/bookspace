@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { Alert } from '../components/Alert'
 import { AuthShell } from '../components/AuthShell'
+import { GoogleButton } from '../components/GoogleButton'
 
 const USERNAME_RE = /^[a-z0-9_]{3,30}$/
 
@@ -88,6 +89,10 @@ export function SignupPage() {
           {busy ? 'Creating…' : 'Sign up'}
         </button>
       </form>
+      <div className="my-4 flex items-center gap-3 text-xs text-stone-400">
+        <span className="h-px flex-1 bg-stone-200" />or<span className="h-px flex-1 bg-stone-200" />
+      </div>
+      <GoogleButton label="Sign up with Google" />
       <p className="mt-4 text-center text-sm text-stone-600">
         Already have an account?{' '}
         <Link to="/login" className="font-medium text-amber-800 hover:underline">Log in</Link>

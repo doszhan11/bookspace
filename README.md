@@ -1,134 +1,146 @@
 # BookSpace
 
-BookSpace is a social web platform for readers: keep a bookshelf, track reading progress,
-share posts and reviews, make friends, chat privately and run book clubs.
+BookSpace - социальная веб-платформа для читателей: книжная полка, прогресс чтения,
+посты и рецензии, друзья, личные сообщения и книжные клубы.
 
-Team project for **IT Project Management (PjM 101)**, KBTU, Group 10.
+Командный проект по курсу **IT Project Management (PjM 101)**, KBTU, группа 10.
 
-| Role | Member |
+| Роль | Участник |
 | --- | --- |
-| Project Manager / Product Owner / Scrum Master | Kanat Aliya |
-| UX | Beisembaiuly Gabiden |
-| Developer | Tuimebayev Doszhan |
-| QA | Mustafa Bekadil |
+| Project Manager / Product Owner / Scrum Master | Канат Алия |
+| UX | Бейсембайулы Габиден |
+| Разработка | Туймебаев Досжан |
+| QA | Мустафа Бекадил |
 
-## Stack
+## Стек
 
 - **Frontend:** React 19 + Vite + TypeScript, React Router, Tailwind CSS
 - **Backend:** Supabase (PostgreSQL, Auth, Row Level Security, Storage)
-- **Book data:** Google Books API, with Open Library as the fallback
-- **Hosting:** Vercel (frontend), Supabase cloud (database), GitHub (source)
+- **Данные о книгах:** Google Books API, запасной источник - Open Library
+- **Хостинг:** Supabase cloud (база), GitHub (код). Деплой на Vercel подготовлен (`vercel.json`), но пока не выполняется - приложение показываем локально
 
-Interface language: English. Responsive layout for desktop and mobile web (no native apps).
+Интерфейс на английском. Адаптивная вёрстка для desktop и mobile web, без нативных приложений.
 
-## Data model
+## Модель данных
 
-![BookSpace ERD](docs/erd.png)
+![ERD BookSpace](docs/erd.png)
 
-`USERS` from the ERD is `auth.users` + `public.profiles` (a profile row is created by a trigger on sign-up).
-All other tables live in `public`, every table has RLS enabled. Migrations are in
+`USERS` из ERD = `auth.users` + `public.profiles` (строка профиля создаётся триггером при регистрации).
+Остальные таблицы лежат в схеме `public`, на каждой включён RLS. Миграции - в
 [`supabase/migrations`](supabase/migrations):
 
-| Migration | Contents |
+| Миграция | Что внутри |
 | --- | --- |
-| `..._schema.sql` | 21 tables, FK indexes, check constraints, `updated_at` / counter / ownership triggers, `are_friends()` and other helpers |
-| `..._rls.sql` | RLS policies for every table |
-| `..._storage.sql` | `avatars` storage bucket with owner-only write policies |
-| `..._private_helpers.sql` | moves policy helpers to a non-API `private` schema (Supabase security advisor fix) |
+| `..._schema.sql` | 21 таблица, индексы по FK, check-ограничения, триггеры `updated_at`, счётчиков и владельца, функция `are_friends()` и другие помощники |
+| `..._rls.sql` | RLS-политики для всех таблиц |
+| `..._storage.sql` | bucket `avatars`, писать в свою папку может только владелец |
+| `..._private_helpers.sql` | перенос вспомогательных функций в схему `private`, которую API не показывает (исправление по Supabase security advisor) |
 
-Privacy rules (enforced in the database, not only in the UI):
+Правила приватности (проверяются в базе, а не только в интерфейсе):
 
-- `posts.visibility`, `reading_progress.visibility`: `public` - everyone signed in, `friends` - owner and accepted friends (`private.are_friends(a, b)`), `private` - owner only.
-- `profiles.activity_visibility` applies the same rule to the bookshelf.
-- Chat: only conversation members read and write; a direct conversation is created through `get_or_create_direct_conversation(other_user)` which refuses non-friends.
-- Clubs: public clubs are visible to all, private clubs to members; only members post in discussions; owner / mod manage the club.
-- Reports: any signed-in user can file one, only the reporter can read it.
-- Books: readable by all signed-in users, inserted by the client as an API cache, never updated from the client.
+- `posts.visibility`, `reading_progress.visibility`: `public` - видят все авторизованные, `friends` - владелец и принятые друзья (`private.are_friends(a, b)`), `private` - только владелец.
+- `profiles.activity_visibility` применяет то же правило к книжной полке.
+- Чат: читать и писать могут только участники диалога; диалог создаётся функцией `get_or_create_direct_conversation(other_user)`, которая отказывает не-друзьям.
+- Клубы: публичные видят все, приватные - только участники; писать в обсуждения могут только участники; менять клуб - owner / mod.
+- Жалобы: отправить может любой авторизованный, видит только автор жалобы.
+- Книги: читают все авторизованные, вставка с клиента - это кэш из внешнего API, изменять с клиента нельзя.
 
-## Features (user stories from TSIS 6)
+## Функции (user stories из TSIS 6)
 
-| ID | Feature | Where |
+| ID | Функция | Где |
 | --- | --- | --- |
-| US-01 | Register / log in with email + password, duplicate email error, protected routes redirect to `/login` | `/signup`, `/login` |
-| US-02 | Profile: display name, username, bio, avatar (Supabase Storage), other users' profiles | `/u/:username`, `/profile/edit` |
-| US-03 | Book search via Google Books (fallback Open Library), default cover, "No books found", books cached in `books` by `external_id` | `/search`, `/books/:id` |
-| US-04 | Bookshelf with Want to Read / Reading / Read, status change without duplicates, removal | `/bookshelf`, book page |
-| US-05 | Reading progress: current page, `160 / 320 (50%)`, per-entry visibility | book page, bookshelf |
-| US-06 | Friends: send, accept, reject, block, cancel; friends list and incoming requests | `/friends`, profile |
-| US-07 | Posts linked to a book with visibility; home feed = own + friends + public | `/` |
-| US-08 | Likes and comments on posts (counters kept by triggers) | feed, profile, book page |
-| US-09 | Reviews with 1-5 rating, one per user per book (new replaces old), average rating, likes and comments on reviews | book page |
-| US-10 | Private text messages between friends, conversation list, read receipts (`read_at`), refresh every 5 s | `/messages` |
-| US-11 | Book-themed profile: with a current book and "show current book" on, the profile header uses the book's `profile_theme` colour or a colour derived from the cover | profile, `/profile/edit` |
-| US-12 | Book clubs with badges: create, join / leave, owner / mod / member roles, discussions per book, messages | `/clubs`, `/clubs/:id`, discussion page |
-| - | Report button on posts, comments, reviews and profiles | everywhere |
-| - | Settings: who can see my bookshelf and activity | `/settings` |
+| US-01 | Регистрация и вход по email + паролю и через Google, понятная ошибка при повторном email, защищённые страницы редиректят на `/login` | `/signup`, `/login` |
+| US-02 | Профиль: имя, username, bio, аватар (Supabase Storage), страница чужого профиля | `/u/:username`, `/profile/edit` |
+| US-03 | Поиск книг через Google Books (запасной - Open Library), дефолтная обложка, «No books found», книги сохраняются в `books` по `external_id` | `/search`, `/books/:id` |
+| US-04 | Полка со статусами Want to Read / Reading / Read, смена статуса без дублей, удаление | `/bookshelf`, страница книги |
+| US-05 | Прогресс чтения: текущая страница, `160 / 320 (50%)`, видимость записи | страница книги, полка |
+| US-06 | Друзья: отправить, принять, отклонить, заблокировать, отменить; список друзей и входящие заявки | `/friends`, профиль |
+| US-07 | Посты с привязкой к книге и видимостью; лента на главной = свои + друзей + публичные | `/` |
+| US-08 | Лайки и комментарии к постам (счётчики ведут триггеры) | лента, профиль, страница книги |
+| US-09 | Рецензии с рейтингом 1-5, одна на пользователя на книгу (новая заменяет старую), средний рейтинг, лайки и комментарии к рецензиям | страница книги |
+| US-10 | Личные текстовые сообщения между друзьями, список диалогов, отметка прочтения (`read_at`), обновление раз в 5 секунд | `/messages` |
+| US-11 | Тематический профиль: если выбрана текущая книга и включён «show current book», шапка профиля окрашивается в цвет `profile_theme` книги или в цвет, вычисленный по обложке | профиль, `/profile/edit` |
+| US-12 | Книжные клубы с бейджами: создание, вступить / выйти, роли owner / mod / member, обсуждения по книгам, сообщения | `/clubs`, `/clubs/:id`, страница обсуждения |
+| - | Кнопка «Report» на постах, комментариях, рецензиях и профилях | везде |
+| - | Настройки: кто видит мою полку и активность | `/settings` |
 
-## Running locally
+## Запуск локально
 
 ```bash
-git clone https://github.com/<your-github-user>/bookspace.git
+git clone https://github.com/Doszhan11/bookspace.git
 cd bookspace
 npm install
-cp .env.example .env.local   # fill in the two values below
+cp .env.example .env.local   # заполнить два значения ниже
 npm run dev                  # http://localhost:5173
 ```
 
-Environment variables (`.env.local`, never committed):
+Переменные окружения (`.env.local`, в git не попадает):
 
-| Variable | Value |
+| Переменная | Значение |
 | --- | --- |
-| `VITE_SUPABASE_URL` | Supabase project URL (Project Settings -> API) |
-| `VITE_SUPABASE_ANON_KEY` | the anon / publishable key. The `service_role` key is never used in the frontend |
+| `VITE_SUPABASE_URL` | URL проекта Supabase (Project Settings -> API) |
+| `VITE_SUPABASE_ANON_KEY` | anon / publishable ключ. Ключ `service_role` во фронтенде не используется |
 
-Other scripts: `npm run build` (type-check + production build to `dist/`), `npm run preview`, `npm run lint`.
+Другие скрипты: `npm run build` (проверка типов + production-сборка в `dist/`), `npm run preview`, `npm run lint`.
 
-### Database setup for a new Supabase project
+### Настройка базы для нового проекта Supabase
 
-1. `supabase link --project-ref <ref>` then `supabase db push` (applies `supabase/migrations`), or paste the migrations into the SQL editor in order.
-2. Optional demo data: run [`supabase/seed.sql`](supabase/seed.sql).
-3. Auth: `supabase config push` applies `supabase/config.toml` (email confirmation off for the MVP, site URL). You can also set these in Authentication -> Providers -> Email.
-4. RLS checks: run [`supabase/tests/rls_scenarios.sql`](supabase/tests/rls_scenarios.sql) after the seed; every row must have `pass = true` (33 scenarios, see [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)).
+1. `supabase link --project-ref <ref>`, затем `supabase db push` (применит `supabase/migrations`), либо вставить миграции по порядку в SQL editor.
+2. Демо-данные (по желанию): выполнить [`supabase/seed.sql`](supabase/seed.sql).
+3. Auth: `supabase config push` применит `supabase/config.toml` (подтверждение email выключено для MVP, site URL). То же можно задать в Authentication -> Providers -> Email.
+4. Проверка RLS: выполнить [`supabase/tests/rls_scenarios.sql`](supabase/tests/rls_scenarios.sql) после seed; во всех строках должно быть `pass = true` (33 сценария, см. [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)).
 
-## Test accounts (seed data)
+### Вход через Google
 
-Password for all: `Password123!`
+Кнопка «Continue with Google» уже есть на страницах входа и регистрации
+(`supabase.auth.signInWithOAuth({ provider: 'google' })`). Чтобы она заработала, провайдера нужно включить один раз:
 
-| Email | Username | Notes |
+1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials) -> Create credentials -> OAuth client ID, тип Web application.
+   Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. Supabase Dashboard -> Authentication -> Providers -> Google: включить, вставить Client ID и Client Secret.
+   Либо в `supabase/config.toml` поставить `[auth.external.google] enabled = true` и выполнить
+   `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=... SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=... supabase config push`.
+3. В Authentication -> URL Configuration добавить `http://localhost:5173` в Redirect URLs (уже есть в `config.toml`).
+
+Профиль для Google-пользователя создаётся тем же триггером: username берётся из email, имя - из данных Google.
+
+## Тестовые аккаунты (seed)
+
+Пароль у всех: `Password123!`
+
+| Email | Username | Описание |
 | --- | --- | --- |
-| alice@bookspace.test | alice | friends with bob and carol, owner of "Classics Club", current book 1984 with a theme |
-| bob@bookspace.test | bob | friends with alice, pending request to carol, owner of private "Secret Readers" |
-| carol@bookspace.test | carol | friends with alice, mod of "Classics Club" |
-| dave@bookspace.test | dave | no friends - use as the "stranger" when checking privacy |
+| alice@bookspace.test | alice | дружит с bob и carol, владелец «Classics Club», текущая книга 1984 с темой |
+| bob@bookspace.test | bob | дружит с alice, отправил заявку carol, владелец приватного «Secret Readers» |
+| carol@bookspace.test | carol | дружит с alice, модератор «Classics Club» |
+| dave@bookspace.test | dave | без друзей - «посторонний» для проверки приватности |
 
-## Deploying to Vercel
+## Деплой на Vercel (на будущее)
 
-`vercel.json` already contains the SPA rewrite and build settings.
+В `vercel.json` уже есть SPA-rewrite и настройки сборки.
 
-1. Push the repository to GitHub.
-2. In Vercel: **Add New Project -> Import** the `bookspace` repository (framework preset: Vite).
-3. Add environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Production + Preview).
-4. Deploy. Then add the Vercel URL to Supabase -> Authentication -> URL Configuration (Site URL / Redirect URLs).
+1. В Vercel: **Add New Project -> Import** репозиторий `bookspace` (preset: Vite).
+2. Добавить переменные `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY`.
+3. После деплоя добавить адрес Vercel в Supabase -> Authentication -> URL Configuration.
 
-Or from the terminal: `npm i -g vercel && vercel --prod` and set the two variables when prompted.
-
-## Project structure
+## Структура проекта
 
 ```
 src/
-  components/   shared UI (Layout, PostCard, ReviewCard, BookPicker, ShelfControls, ProgressEditor, ReportButton, ...)
-  context/      AuthContext - session + profile
-  lib/          supabase client, books API, friends helpers, theme colours, types
-  pages/        one file per route
+  components/   общие компоненты (Layout, PostCard, ReviewCard, BookPicker, ShelfControls, ProgressEditor, ReportButton, ...)
+  context/      AuthContext - сессия и профиль
+  lib/          клиент Supabase, работа с внешними API книг, друзья, цвета темы, типы
+  pages/        по одному файлу на маршрут
 supabase/
-  migrations/   schema, RLS, storage, private helpers
-  seed.sql      demo data
-  tests/        RLS scenario checks
-docs/           ERD and test report
+  migrations/   схема, RLS, storage, private helpers
+  seed.sql      демо-данные
+  tests/        сценарии проверки RLS
+docs/           ERD и отчёт о тестировании
 ```
 
-## Known limitations
+## Известные ограничения
 
-- Messages and club discussions refresh on a timer rather than through Supabase Realtime (allowed by the grooming decision in TSIS 6).
-- Leaked-password protection (HaveIBeenPwned check) is a Supabase Pro feature and stays off on the free plan.
-- Google Books is rate limited without an API key; the app falls back to Open Library automatically.
+- Сообщения и обсуждения клубов обновляются по таймеру, а не через Supabase Realtime (разрешено решением груминга в TSIS 6).
+- Защита от утёкших паролей (проверка по HaveIBeenPwned) доступна только на тарифе Supabase Pro, на бесплатном выключена.
+- Google Books без API-ключа ограничивает число запросов; приложение автоматически переключается на Open Library.
+- Вход через Google требует одноразовой настройки провайдера (см. выше).

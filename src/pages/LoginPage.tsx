@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { Alert } from '../components/Alert'
 import { AuthShell } from '../components/AuthShell'
+import { GoogleButton } from '../components/GoogleButton'
 
 /** US-01: log in with email and password. */
 export function LoginPage() {
@@ -47,6 +48,10 @@ export function LoginPage() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
+      <div className="my-4 flex items-center gap-3 text-xs text-stone-400">
+        <span className="h-px flex-1 bg-stone-200" />or<span className="h-px flex-1 bg-stone-200" />
+      </div>
+      <GoogleButton label="Log in with Google" />
       <p className="mt-4 text-center text-sm text-stone-600">
         New here?{' '}
         <Link to="/signup" className="font-medium text-amber-800 hover:underline">Create an account</Link>
