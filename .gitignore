@@ -31,7 +31,6 @@ dist-ssr
 .env.*
 !.env.example
 
-# Локальные настройки редактора / ассистента
-.claude/
+# Кэш скрипта импорта текстов
 scripts/.cache/
 scripts/__pycache__/
