@@ -385,7 +385,7 @@ export function ReaderPage() {
           <article>
             {paragraphs.map((p, i) =>
               row.heading && i === 0 && p === row.heading ? (
-                <h2 key={i} className="mt-6 mb-8 text-center text-[1.3em] font-bold tracking-wide">{p}</h2>
+                <h2 key={i} className="mt-6 mb-8 text-center text-[1.3em] font-bold tracking-wide">{renderHighlighted(p, marks, openNote)}</h2>
               ) : (
                 <p key={i} className={`mb-4 whitespace-pre-line ${p.includes('\n') ? 'pl-6' : 'text-justify indent-6'}`}>{renderHighlighted(p, marks, openNote)}</p>
               ),
