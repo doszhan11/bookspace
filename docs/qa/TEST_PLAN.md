@@ -27,7 +27,6 @@ Mobile and tablet layout checks (not performed in this run), native mobile apps,
 
 ## 5. Environment and test data
 
-- Run: locally with `npm run dev` (http://localhost:5173) or via a Vercel link if Doszhan deploys the site. Running locally requires a `.env.local` file with the Supabase keys, which come from Doszhan.
 - Test accounts (seed), password for all: `Password123!`:
   - alice@bookspace.test - friends with bob and carol
   - bob@bookspace.test - friend of alice
