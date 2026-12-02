@@ -17,7 +17,9 @@ BookSpace - социальная веб-платформа для читател
 - **Frontend:** React 19 + Vite + TypeScript, React Router, Tailwind CSS
 - **Backend:** Supabase (PostgreSQL, Auth, Row Level Security, Storage)
 - **Данные о книгах:** Google Books API, запасной источник - Open Library
-- **Хостинг:** Supabase cloud (база), GitHub (код). Деплой на Vercel подготовлен (`vercel.json`), но пока не выполняется - приложение показываем локально
+- **Хостинг:** Vercel (frontend), Supabase cloud (база), GitHub (код)
+
+**Рабочий сайт:** https://bookspace-juz-41.vercel.app (production-ветка `main`, каждый push в `main` деплоится автоматически)
 
 Интерфейс на трёх языках - қазақша, русский, English (переключатель в шапке, на страницах входа и в настройках; выбор запоминается в браузере). Адаптивная вёрстка для desktop и mobile web, без нативных приложений.
 
@@ -119,13 +121,9 @@ npm run dev                  # http://localhost:5173
 | carol@bookspace.test | carol | дружит с alice, модератор «Classics Club» |
 | dave@bookspace.test | dave | без друзей - «посторонний» для проверки приватности |
 
-## Деплой на Vercel (на будущее)
+## Деплой на Vercel
 
-В `vercel.json` уже есть SPA-rewrite и настройки сборки.
-
-1. В Vercel: **Add New Project -> Import** репозиторий `bookspace` (preset: Vite).
-2. Добавить переменные `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY`.
-3. После деплоя добавить адрес Vercel в Supabase -> Authentication -> URL Configuration.
+Проект `bookspace` на Vercel связан с репозиторием GitHub: push в `main` = новый production-деплой на https://bookspace-juz-41.vercel.app. В `vercel.json` - SPA-rewrite и настройки сборки, переменные `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY` заданы в настройках проекта Vercel. Адрес Vercel добавлен в Supabase -> Authentication -> URL Configuration (site URL и redirect URLs).
 
 ## Структура проекта
 
