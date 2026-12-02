@@ -54,7 +54,7 @@ export function Layout() {
                 title={t('nav.myProfile')}
               >
                 <Avatar url={profile.avatar_url} name={displayName(profile)} size={30} />
-                <span className="hidden max-w-32 truncate sm:inline">{displayName(profile)}</span>
+                <span className="max-w-24 truncate text-sm font-medium sm:max-w-40">{displayName(profile)}</span>
               </Link>
             )}
             <LangSwitcher className="hidden sm:block" />

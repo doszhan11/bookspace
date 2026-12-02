@@ -92,6 +92,8 @@ npm run dev                  # http://localhost:5173
 3. Auth: `supabase config push` применит `supabase/config.toml` (подтверждение email выключено для MVP, site URL). То же можно задать в Authentication -> Providers -> Email.
 4. Проверка RLS: выполнить [`supabase/tests/rls_scenarios.sql`](supabase/tests/rls_scenarios.sql) после seed; во всех строках должно быть `pass = true` (33 сценария, см. [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)).
 
+Сверка реализации с документами курса (TSIS 1-7): [`docs/REQUIREMENTS_CHECK.md`](docs/REQUIREMENTS_CHECK.md). Backlog спринтов ведётся в GitHub Issues и Milestones этого репозитория.
+
 ### Вход через Google
 
 Кнопка «Continue with Google» уже есть на страницах входа и регистрации
@@ -138,7 +140,7 @@ supabase/
   migrations/   схема, RLS, storage, private helpers
   seed.sql      демо-данные
   tests/        сценарии проверки RLS
-docs/           ERD и отчёт о тестировании
+docs/           ERD, отчёт о тестировании, сверка с TSIS 1-7 (REQUIREMENTS_CHECK.md)
 ```
 
 ## Известные ограничения
