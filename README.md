@@ -35,6 +35,7 @@ BookSpace - социальная веб-платформа для читател
 | `..._rls.sql` | RLS-политики для всех таблиц |
 | `..._storage.sql` | bucket `avatars`, писать в свою папку может только владелец |
 | `..._private_helpers.sql` | перенос вспомогательных функций в схему `private`, которую API не показывает (исправление по Supabase security advisor) |
+| `..._profile_from_oauth.sql` | имя и аватар профиля берутся из данных Google при входе через OAuth |
 
 Правила приватности (проверяются в базе, а не только в интерфейсе):
 
@@ -102,7 +103,7 @@ npm run dev                  # http://localhost:5173
    `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=... SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=... supabase config push`.
 3. В Authentication -> URL Configuration добавить `http://localhost:5173` в Redirect URLs (уже есть в `config.toml`).
 
-Профиль для Google-пользователя создаётся тем же триггером: username берётся из email, имя - из данных Google.
+Профиль для Google-пользователя создаётся тем же триггером: username берётся из email, имя и аватар - из данных Google. Проверено 02.12.2026: вход через Google работает, профиль создаётся автоматически.
 
 ## Тестовые аккаунты (seed)
 

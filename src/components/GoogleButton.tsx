@@ -22,8 +22,10 @@ export function GoogleButton({ label = 'Continue with Google' }: { label?: strin
     try {
       const probe = await fetch(data.url, { redirect: 'manual' })
       if (probe.status === 400) {
+        let detail = ''
+        try { detail = ((await probe.json()) as { msg?: string }).msg ?? '' } catch { /* not json */ }
         setBusy(false)
-        setError('Google sign-in is not enabled for this project yet. Ask the admin to enable the Google provider in Supabase.')
+        setError(`Google sign-in is not configured yet (${detail || 'provider is not enabled'}). Ask the admin to set up the Google provider in Supabase.`)
         return
       }
     } catch {
