@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Локальные настройки редактора / ассистента
+.claude/

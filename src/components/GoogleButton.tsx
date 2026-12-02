@@ -9,14 +9,27 @@ export function GoogleButton({ label = 'Continue with Google' }: { label?: strin
   async function go() {
     setBusy(true)
     setError(null)
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/` },
+      options: { redirectTo: `${window.location.origin}/`, skipBrowserRedirect: true },
     })
-    if (error) {
+    if (error || !data.url) {
       setBusy(false)
-      setError(error.message)
+      setError(error?.message ?? 'Could not start Google sign-in')
+      return
     }
+    // Supabase answers 400 when the provider is switched off; check before leaving the page
+    try {
+      const probe = await fetch(data.url, { redirect: 'manual' })
+      if (probe.status === 400) {
+        setBusy(false)
+        setError('Google sign-in is not enabled for this project yet. Ask the admin to enable the Google provider in Supabase.')
+        return
+      }
+    } catch {
+      // network / CORS issues: fall through and let the browser try the redirect
+    }
+    window.location.assign(data.url)
   }
 
   return (
