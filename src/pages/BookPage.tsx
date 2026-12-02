@@ -13,6 +13,7 @@ import { PostCard } from '../components/PostCard'
 import { StarRating } from '../components/StarRating'
 import { Spinner } from '../components/Spinner'
 import { Alert } from '../components/Alert'
+import { TextUpload } from '../components/TextUpload'
 import { useT } from '../i18n'
 
 const REVIEW_SELECT = '*, author:profiles(id,username,display_name,avatar_url)'
@@ -34,6 +35,7 @@ export function BookPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [descOpen, setDescOpen] = useState(false)
+  const [noteCount, setNoteCount] = useState(0)
 
   const loadReviews = useCallback(async () => {
     if (!id || !user) return
@@ -57,13 +59,15 @@ export function BookPage() {
       if (!active) return
       setBook((data as Book | null) ?? null)
       if (!data) return
-      const [{ data: shelf }, { data: prog }] = await Promise.all([
+      const [{ data: shelf }, { data: prog }, { count }] = await Promise.all([
         supabase.from('bookshelf_items').select('*').eq('user_id', user.id).eq('book_id', id).maybeSingle(),
         supabase.from('reading_progress').select('*').eq('user_id', user.id).eq('book_id', id).maybeSingle(),
+        supabase.from('reading_notes').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('book_id', id),
       ])
       if (!active) return
       setShelfItem((shelf as BookshelfItem | null) ?? null)
       setProgress((prog as ReadingProgress | null) ?? null)
+      setNoteCount(count ?? 0)
       await loadReviews()
       const p = await fetchPosts(user.id, { bookId: id, limit: 20 })
       if (active) setPosts(p)
@@ -132,6 +136,23 @@ export function BookPage() {
             </p>
           )}
           <div className="border-t border-stone-100 pt-3">
+            <h2 className="label">{t('reader.read')}</h2>
+            {book.text_pages > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to={`/read/${book.id}`} className="btn-primary">
+                  <BookIcon />
+                  {progress && progress.total_pages === book.text_pages && progress.current_page > 0
+                    ? t('reader.continue', { n: progress.current_page })
+                    : t('reader.startReading')}
+                </Link>
+                <Link to={`/read/${book.id}?notes=1`} className="btn-secondary">{t('reader.myNotes', { n: noteCount })}</Link>
+                <span className="text-xs text-stone-500">{t('reader.pagesInfo', { n: book.text_pages, source: book.text_source ?? '' })}</span>
+              </div>
+            ) : (
+              <TextUpload book={book} />
+            )}
+          </div>
+          <div className="border-t border-stone-100 pt-3">
             <h2 className="label">{t('book.myShelf')}</h2>
             <ShelfControls bookId={book.id} item={shelfItem} onChange={setShelfItem} />
           </div>
@@ -189,5 +210,13 @@ export function BookPage() {
         )}
       </section>
     </div>
+  )
+}
+
+function BookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2zM12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+    </svg>
   )
 }

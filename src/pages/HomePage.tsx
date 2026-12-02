@@ -138,7 +138,7 @@ export function HomePage() {
           <span>{t('friends.requests')}</span>
           {requests > 0 && <span className="rounded-full bg-amber-700 px-2 text-xs font-semibold text-white">{requests}</span>}
         </Link>
-        <Link to="/search" className="btn-primary w-full">{t('bookshelf.find')}</Link>
+        <Link to="/search" className="btn-primary w-full">{t('reader.readable')}</Link>
         <Link to="/clubs" className="btn-secondary w-full">{t('clubs.title')}</Link>
       </section>
     </aside>

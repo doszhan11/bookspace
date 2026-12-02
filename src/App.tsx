@@ -16,6 +16,7 @@ import { ClubPage } from './pages/ClubPage'
 import { DiscussionPage } from './pages/DiscussionPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ReaderPage } from './pages/ReaderPage'
 
 export default function App() {
   return (
@@ -23,6 +24,8 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route element={<ProtectedRoute />}>
+        {/* the reader has its own chrome, so it sits outside the main layout */}
+        <Route path="/read/:id" element={<ReaderPage />} />
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="/search" element={<SearchPage />} />

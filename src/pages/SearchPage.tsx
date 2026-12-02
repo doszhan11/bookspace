@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ensureBook, searchBooks, type ExternalBook } from '../lib/books'
+import { fetchReadableBooks } from '../lib/reader'
+import type { Book } from '../lib/types'
 import { BookCover } from '../components/BookCover'
 import { Alert } from '../components/Alert'
 import { Spinner } from '../components/Spinner'
@@ -17,6 +19,11 @@ export function SearchPage() {
   const [loading, setLoading] = useState(false)
   const [opening, setOpening] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [readable, setReadable] = useState<Book[] | null>(null)
+
+  useEffect(() => {
+    fetchReadableBooks().then(setReadable).catch(() => setReadable([]))
+  }, [])
 
   async function runSearch(q: string) {
     const trimmed = q.trim()
@@ -113,9 +120,35 @@ export function SearchPage() {
       )}
 
       {results === null && !loading && (
-        <p className="py-10 text-center text-sm text-stone-500">
-          {t('search.intro')}
-        </p>
+        <>
+          <p className="text-sm text-stone-500">{t('search.intro')}</p>
+          <section className="space-y-3 pt-2">
+            <div>
+              <h2 className="text-lg font-bold">{t('reader.readable')}</h2>
+              <p className="text-sm text-stone-500">{t('reader.readableHint')}</p>
+            </div>
+            {readable === null ? <Spinner /> : readable.length === 0 ? null : (
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {readable.map((b) => (
+                  <li key={b.id}>
+                    <Link to={`/books/${b.id}`} className="card flex gap-3 transition hover:border-amber-300 hover:shadow">
+                      <BookCover url={b.cover_url} title={b.title} className="h-28 w-20 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="line-clamp-2 font-semibold">{b.title}</div>
+                        <div className="truncate text-sm text-stone-600">{b.author ?? t('common.unknownAuthor')}</div>
+                        <div className="mt-2 flex flex-wrap gap-1 text-xs">
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900">{t('reader.read')}</span>
+                          {b.text_language && <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-600">{t(`reader.lang.${b.text_language}`)}</span>}
+                          <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-600">{t('common.pages', { n: b.text_pages })}</span>
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
       )}
     </div>
   )

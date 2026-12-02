@@ -112,6 +112,9 @@ export function BookshelfPage() {
                           <option key={s} value={s}>{t(`shelf.${s}`)}</option>
                         ))}
                       </select>
+                      {item.book.text_pages > 0 && (
+                        <Link to={`/read/${item.book.id}`} className="btn-primary">{t('reader.read')}</Link>
+                      )}
                       {(item.status === 'reading' || pr) && (
                         <button type="button" className="btn-secondary" onClick={() => setEditing(editing === item.id ? null : item.id)}>
                           {editing === item.id ? t('common.close') : pr ? t('bookshelf.updateProgress') : t('bookshelf.trackProgress')}

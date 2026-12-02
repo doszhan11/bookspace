@@ -3,7 +3,7 @@
 -- Impersonates alice (owner), bob (friend), carol (friend of alice),
 -- dave (stranger) by setting the JWT claims PostgREST would set.
 -- Every row of the final SELECT must have pass = true.
--- Last run: 2026-12-02 - 33 / 33 passed.
+-- Last run: 2026-12-02 - 42 / 42 passed (9 reader scenarios added).
 -- =============================================================================
 create or replace function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
@@ -157,9 +157,57 @@ begin
   select content into v from public.private_messages where sender_id = alice order by created_at desc limit 1;
   insert into results(scenario,expected,actual,pass) values ('chat: read_at set, content frozen', 'Yes. Adding it to my shelf now.', v, v = 'Yes. Adding it to my shelf now.');
 
+  -- ---------- reader: pages are public to signed-in users, notes/bookmarks are personal
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  insert into public.books (id, title, author, external_id) values ('b0000000-0000-4000-8000-0000000000aa', 'RLS test book', 'Tester', 'test:rls-reader')
+    on conflict (external_id) do nothing;
+  insert into public.books (id, title, author, external_id) values ('b0000000-0000-4000-8000-0000000000bb', 'RLS seeded book', 'Tester', 'test:rls-reader-seeded')
+    on conflict (external_id) do nothing;
+  insert into public.book_pages (book_id, page_number, content) values ('b0000000-0000-4000-8000-0000000000bb', 1, 'Seeded page, nobody owns it.');
+
+  perform pg_temp.as_user(dave);
+  insert into public.book_pages (book_id, page_number, content, created_by) values ('b0000000-0000-4000-8000-0000000000aa', 1, 'Page one by dave.', dave);
+  insert into public.book_pages (book_id, page_number, content, created_by) values ('b0000000-0000-4000-8000-0000000000aa', 2, 'Page two by dave.', dave);
+  select text_pages into n from public.books where id = 'b0000000-0000-4000-8000-0000000000aa';
+  insert into results(scenario,expected,actual,pass) values ('reader: uploader adds pages, counter updated', '2', n::text, n = 2);
+  begin
+    insert into public.book_pages (book_id, page_number, content, created_by) values ('b0000000-0000-4000-8000-0000000000bb', 2, 'Dave extends a seeded text.', dave);
+    ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  insert into results(scenario,expected,actual,pass) values ('reader: cannot add pages to a seeded text', 'denied', case when ok then 'denied' else 'allowed' end, ok);
+  begin
+    insert into public.book_pages (book_id, page_number, content, created_by) values ('b0000000-0000-4000-8000-0000000000aa', 3, 'Faked owner.', alice);
+    ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  insert into results(scenario,expected,actual,pass) values ('reader: created_by must be the caller', 'denied', case when ok then 'denied' else 'allowed' end, ok);
+  insert into public.reading_notes (user_id, book_id, page_number, quote, content) values (dave, 'b0000000-0000-4000-8000-0000000000aa', 1, 'Page one', 'My private thought');
+  insert into public.bookmarks (user_id, book_id, page_number) values (dave, 'b0000000-0000-4000-8000-0000000000aa', 2);
+
+  perform pg_temp.as_user(alice);
+  select count(*) into n from public.book_pages where book_id = 'b0000000-0000-4000-8000-0000000000aa';
+  insert into results(scenario,expected,actual,pass) values ('reader: anyone signed in can read uploaded pages', '2', n::text, n = 2);
+  begin
+    insert into public.book_pages (book_id, page_number, content, created_by) values ('b0000000-0000-4000-8000-0000000000aa', 3, 'Alice mixes in.', alice);
+    ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  insert into results(scenario,expected,actual,pass) values ('reader: another user cannot add pages to dave''s text', 'denied', case when ok then 'denied' else 'allowed' end, ok);
+  select count(*) into n from public.reading_notes where book_id = 'b0000000-0000-4000-8000-0000000000aa';
+  insert into results(scenario,expected,actual,pass) values ('reader: notes of another user are invisible', '0', n::text, n = 0);
+  select count(*) into n from public.bookmarks where book_id = 'b0000000-0000-4000-8000-0000000000aa';
+  insert into results(scenario,expected,actual,pass) values ('reader: bookmarks of another user are invisible', '0', n::text, n = 0);
+  delete from public.book_pages where book_id = 'b0000000-0000-4000-8000-0000000000aa';
+  select count(*) into n from public.book_pages where book_id = 'b0000000-0000-4000-8000-0000000000aa';
+  insert into results(scenario,expected,actual,pass) values ('reader: only the uploader can delete pages', '2', n::text, n = 2);
+
+  perform pg_temp.as_user(dave);
+  select count(*) into n from public.reading_notes where book_id = 'b0000000-0000-4000-8000-0000000000aa';
+  insert into results(scenario,expected,actual,pass) values ('reader: owner sees own notes', '1', n::text, n = 1);
+
   -- undo side effects
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
+  delete from public.books where external_id in ('test:rls-reader', 'test:rls-reader-seeded');
   update public.private_messages set read_at = null where sender_id = alice and content = 'Yes. Adding it to my shelf now.';
   delete from public.conversations c where c.id <> 'f0000000-0000-4000-8000-000000000001';
 end $$;

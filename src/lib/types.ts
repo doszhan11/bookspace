@@ -31,6 +31,45 @@ export interface Book {
   page_count: number | null
   external_id: string | null
   created_at: string
+  text_pages: number
+  text_language: TextLanguage | null
+  text_source: string | null
+}
+
+export type TextLanguage = 'kk' | 'ru' | 'en'
+
+/** One page of a book's text (reader). */
+export interface BookPage {
+  id: string
+  book_id: string
+  page_number: number
+  content: string
+  heading: string | null
+  created_by: string | null
+  created_at: string
+}
+
+export type NoteColor = 'amber' | 'green' | 'blue' | 'pink'
+
+export interface ReadingNote {
+  id: string
+  user_id: string
+  book_id: string
+  page_number: number
+  quote: string | null
+  content: string
+  color: NoteColor
+  created_at: string
+  updated_at: string
+}
+
+export interface Bookmark {
+  id: string
+  user_id: string
+  book_id: string
+  page_number: number
+  label: string | null
+  created_at: string
 }
 
 export interface ProfileTheme {
