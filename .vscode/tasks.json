@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev",
+      "detail": "Vite dev-сервер на http://localhost:5173",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^(.*)$", "file": 1, "message": 1 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE v",
+          "endsPattern": "(Local:|ready in)"
+        }
+      }
+    },
+    {
+      "label": "build",
+      "detail": "Проверка типов и production-сборка в dist/",
+      "type": "npm",
+      "script": "build",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "lint",
+      "type": "npm",
+      "script": "lint",
+      "problemMatcher": []
+    },
+    {
+      "label": "supabase: push migrations",
+      "detail": "Применить supabase/migrations к связанному проекту bookspace",
+      "type": "shell",
+      "command": "supabase db push --linked",
+      "problemMatcher": []
+    },
+    {
+      "label": "supabase: rls scenarios",
+      "detail": "Прогнать 42 сценария RLS на связанной базе",
+      "type": "shell",
+      "command": "supabase db query --linked -f supabase/tests/rls_scenarios.sql",
+      "problemMatcher": []
+    }
+  ]
+}

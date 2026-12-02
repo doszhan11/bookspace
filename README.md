@@ -21,6 +21,8 @@ BookSpace - социальная веб-платформа для читател
 
 **Рабочий сайт:** https://bookspace-juz-41.vercel.app (production-ветка `main`, каждый push в `main` деплоится автоматически)
 
+**Техническая документация** (архитектура, бэкенд, каждая таблица, функция, политика RLS и то, как работает каждая функция сайта): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 Интерфейс на трёх языках - қазақша, русский, English (переключатель в шапке, на страницах входа и в настройках; выбор запоминается в браузере). Адаптивная вёрстка для desktop и mobile web, без нативных приложений.
 
 ## Модель данных
@@ -91,6 +93,13 @@ npm run dev                  # http://localhost:5173
 | `VITE_GOOGLE_BOOKS_API_KEY` | необязательно: ключ Google Books API (Google Cloud -> Credentials -> API key, включить Books API). Без ключа действует общий дневной лимит, при его исчерпании поиск уходит в Open Library |
 
 Другие скрипты: `npm run build` (проверка типов + production-сборка в `dist/`), `npm run preview`, `npm run lint`.
+
+### Запуск из VS Code
+
+Открыть папку проекта в VS Code и нажать `F5` (конфигурация «BookSpace: dev + Chrome»): VS Code запустит
+`npm run dev` и откроет Chrome на `http://localhost:5173` с отладчиком (точки останова прямо в `.tsx`).
+Задачи `Terminal -> Run Task`: `dev`, `build`, `lint`, `supabase: push migrations`, `supabase: rls scenarios`.
+Рекомендуемые расширения предлагаются при первом открытии (`.vscode/extensions.json`).
 
 ### Настройка базы для нового проекта Supabase
 
@@ -163,7 +172,8 @@ supabase/
   tests/        сценарии проверки RLS
 scripts/
   import_texts.py   загрузка текстов книг из общественного достояния (Gutenberg, Wikisource)
-docs/           ERD, отчёт о тестировании, сверка с TSIS 1-7 (REQUIREMENTS_CHECK.md)
+docs/           ARCHITECTURE.md (техническая документация), ERD, отчёт о тестировании, сверка с TSIS 1-7
+.vscode/        задачи и конфигурация запуска для VS Code (F5 = dev-сервер + Chrome)
 ```
 
 ## Известные ограничения
