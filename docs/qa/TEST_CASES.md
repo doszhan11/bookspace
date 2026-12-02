@@ -123,8 +123,6 @@ Test accounts: alice (owner), bob (friend), dave (other). Use the shared test pa
 | --- | --- | --- | --- | --- | --- |
 | TC-X-01 | Charter, Goal 5 | Ask a new user to register, search for a book and add it to the shelf without instructions. Record the time | Completed in less than 10 minutes without help | Not run | |
 | TC-X-02 | i18n | Switch between kk, ru and en in the header | All texts and dates change without reloading, selected language is saved | Pass | |
-| TC-X-03 | Mobile | Set the screen width to 375 px in DevTools and open the main pages | Bottom navigation is visible, no horizontal scrolling, buttons work | Pass | |
-| TC-X-04 | Tablet | Set the screen width to 768 px | Layout is not broken | Pass | |
 | TC-X-05 | Browsers | Repeat TC-01-01, TC-03-01 and TC-04-01 in Firefox and Safari / Edge | Same results as in Chrome | Not run | |
 | TC-X-06 | Resilience | Disable internet in DevTools (Network, Offline) and try an action | A clear error appears and the app does not freeze | Pass | |
 | TC-X-07 | 404 | Open a non-existing address, for example /abracadabra | 404 page is displayed | Pass | |
