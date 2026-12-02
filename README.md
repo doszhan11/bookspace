@@ -67,7 +67,7 @@ BookSpace - социальная веб-платформа для читател
 ## Запуск локально
 
 ```bash
-git clone https://github.com/Doszhan11/bookspace.git
+git clone https://github.com/doszhan11/bookspace.git
 cd bookspace
 npm install
 cp .env.example .env.local   # заполнить два значения ниже
