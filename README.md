@@ -19,7 +19,7 @@ BookSpace - социальная веб-платформа для читател
 - **Данные о книгах:** Google Books API, запасной источник - Open Library
 - **Хостинг:** Vercel (frontend), Supabase cloud (база), GitHub (код)
 
-**Рабочий сайт:** https://bookspace-juz-41.vercel.app (production-ветка `main`, каждый push в `main` деплоится автоматически)
+**Рабочий сайт:** https://http://localhost:5173/ (production-ветка `main`, каждый push в `main` деплоится автоматически)
 
 **Техническая документация** (архитектура, бэкенд, каждая таблица, функция, политика RLS и то, как работает каждая функция сайта): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
